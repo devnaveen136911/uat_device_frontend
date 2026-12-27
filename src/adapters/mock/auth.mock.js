@@ -1,0 +1,70 @@
+import { mockDelay } from './delay.js';
+import { getScenarios } from './scenarios.js';
+import { getStore, updateStore } from './store.js';
+
+export const DEMO_OTP = '123456';
+
+export async function getSession() {
+  await mockDelay(120, 220);
+  const store = getStore();
+  return { ok: true, data: store.session };
+}
+
+export async function loginWithPassword({ identifier, password }) {
+  await mockDelay(450, 750);
+  if (!identifier || !password) {
+    return { ok: false, code: 'CREDENTIALS_REQUIRED', message: 'Enter your mobile number or retailer code and password.' };
+  }
+  const store = getStore();
+  const session = {
+    authenticated: true,
+    method: 'password',
+    loginId: String(identifier).trim(),
+    loggedInAt: new Date().toISOString(),
+    retailerCode: store.retailer.code,
+  };
+  updateStore((s) => ({ ...s, session }));
+  return { ok: true, data: { session, retailer: store.retailer } };
+}
+
+export async function loginWithMpin({ mpin }) {
+  await mockDelay(400, 700);
+  if (!/^\d{4}$/.test(String(mpin || ''))) {
+    return { ok: false, code: 'MPIN_INVALID', message: 'Enter a 4-digit MPIN. Demo MPIN is 1234.' };
+  }
+  if (String(mpin) !== '1234') {
+    return { ok: false, code: 'MPIN_INVALID', message: 'Incorrect MPIN. Try 1234 in demo mode.' };
+  }
+  const store = getStore();
+  const session = {
+    authenticated: true,
+    method: 'mpin',
+    loginId: store.retailer.code,
+    loggedInAt: new Date().toISOString(),
+    retailerCode: store.retailer.code,
+  };
+  updateStore((s) => ({ ...s, session }));
+  return { ok: true, data: { session, retailer: store.retailer } };
+}
+
+export async function sendOtp({ mobile }) {
+  await mockDelay(400, 700);
+  if (!/^\d{10}$/.test(String(mobile || '').replace(/\D/g, ''))) {
+    return { ok: false, code: 'MOBILE_INVALID', message: 'Enter a valid 10-digit mobile number.' };
+  }
+  return { ok: true, data: { sent: true, demoOtp: DEMO_OTP, expiresInSec: 180 } };
+}
+
+export async function verifyOtp({ otp }) {
+  await mockDelay(400, 700);
+  if (getScenarios().otpWrong || String(otp || '') !== DEMO_OTP) {
+    return { ok: false, code: 'OTP_INVALID', message: 'Incorrect OTP. Demo OTP is 123456.' };
+  }
+  return { ok: true, data: { verified: true } };
+}
+
+export async function logout() {
+  await mockDelay(150, 250);
+  updateStore((s) => ({ ...s, session: null }));
+  return { ok: true, data: { loggedOut: true } };
+}

@@ -1,0 +1,61 @@
+:root {
+  /* Brand */
+  --color-primary: #d7261e;
+  --color-primary-dark: #b20007;
+  --color-primary-ring: #f00504;
+  --color-primary-soft: #fff1ee;
+  --color-primary-fixed: #ffdad5;
+
+  /* Semantic */
+  --color-green: #1e8e5a;
+  --color-green-dark: #00643c;
+  --color-green-soft: #e6f6ee;
+  --color-blue: #1565c0;
+  --color-blue-soft: #e3f0ff;
+  --color-amber: #a15c00;
+  --color-amber-soft: #fef3c7;
+  --color-grey-chip: #4b5563;
+  --color-grey-chip-soft: #e5e7eb;
+
+  /* Surfaces & Ink */
+  --color-bg: #f6f6f7;
+  --color-surface: #ffffff;
+  --color-surface-low: #f3f3f4;
+  --color-surface-container: #eeeeef;
+  --color-surface-high: #e8e8e9;
+  --color-border: #e2e2e3;
+  --color-border-strong: #c8c6c5;
+
+  --color-ink: #1a1c1d;
+  --color-ink-secondary: #5f5e5e;
+  --color-ink-muted: #767679;
+  --color-on-primary: #ffffff;
+
+  /* Typography */
+  --font-heading: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Sizes */
+  --appbar-height: 64px;
+  --bottomnav-height: 70px;
+  --cta-height: 52px;
+  --tap-min: 48px;
+  --phone-max-width: 420px;
+
+  /* Elevation (intentionally light) */
+  --shadow-card: 0 1px 2px rgba(26, 28, 29, 0.04);
+  --shadow-float: 0 4px 12px rgba(26, 28, 29, 0.12);
+  --shadow-phone: 0 16px 48px rgba(15, 23, 42, 0.14);
+
+  /* Z-index */
+  --z-header: 40;
+  --z-nav: 50;
+  --z-ribbon: 70;
+  --z-sheet: 80;
+}

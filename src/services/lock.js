@@ -1,0 +1,7 @@
+import { isMockMode } from '../config/env.js';
+import * as mockAdapter from '../adapters/mock/lock.mock.js';
+import * as httpAdapter from '../adapters/http/lock.http.js';
+
+const adapter = isMockMode ? mockAdapter : httpAdapter;
+
+export const checkLockStatus = (...args) => adapter.checkLockStatus(...args);

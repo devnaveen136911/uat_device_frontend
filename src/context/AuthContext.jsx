@@ -1,0 +1,74 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import * as authService from '../services/auth.js';
+import * as vendorService from '../services/vendor.js';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(null);
+  const [retailer, setRetailer] = useState(null);
+  const [booting, setBooting] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function boot() {
+      const [sessRes, retRes] = await Promise.all([
+        authService.getSession(),
+        vendorService.getRetailerProfile(),
+      ]);
+      if (!active) return;
+      if (sessRes.ok) setSession(sessRes.data);
+      if (retRes.ok) setRetailer(retRes.data);
+      setBooting(false);
+    }
+    boot();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const login = async ({ identifier, password }) => {
+    const res = await authService.loginWithPassword({ identifier, password });
+    if (res.ok) {
+      setSession(res.data.session);
+      setRetailer(res.data.retailer);
+    }
+    return res;
+  };
+
+  const loginMpin = async ({ mpin }) => {
+    const res = await authService.loginWithMpin({ mpin });
+    if (res.ok) {
+      setSession(res.data.session);
+      setRetailer(res.data.retailer);
+    }
+    return res;
+  };
+
+  const logout = async () => {
+    await authService.logout();
+    setSession(null);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        session,
+        retailer,
+        booting,
+        isAuthenticated: Boolean(session?.authenticated),
+        login,
+        loginMpin,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}
