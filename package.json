@@ -5,8 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:phone": "node scripts/dev-phone.mjs dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "build:phone": "node scripts/dev-phone.mjs build",
+    "preview": "vite preview",
+    "preview:phone": "node scripts/dev-phone.mjs preview"
   },
   "dependencies": {
     "@zxing/browser": "^0.2.1",

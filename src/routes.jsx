@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Splash from './flows/system/Splash.jsx';
 import Login from './flows/system/Login.jsx';
-import ComingSoon from './flows/system/ComingSoon.jsx';
 import Home from './flows/workspace/Home.jsx';
 import FilesList from './flows/workspace/FilesList.jsx';
 import FileDetail from './flows/workspace/FileDetail.jsx';
