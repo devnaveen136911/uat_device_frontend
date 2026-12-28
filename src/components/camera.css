@@ -183,3 +183,87 @@
 .cam-shutter:disabled {
   opacity: 0.45;
 }
+
+/* Barcode scanner guide & status */
+.cam-guide--barcode {
+  width: 88%;
+  height: 118px;
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.92);
+}
+
+.cam-scan-line {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  height: 2px;
+  background: var(--color-primary, #d7261e);
+  box-shadow: 0 0 8px rgba(215, 38, 30, 0.9);
+  animation: cam-sweep 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cam-sweep {
+  0% {
+    transform: translateY(-44px);
+  }
+  50% {
+    transform: translateY(44px);
+  }
+  100% {
+    transform: translateY(-44px);
+  }
+}
+
+.cam-found-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cam-found-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cam-found-item.is-ok {
+  background: rgba(30, 142, 90, 0.35);
+  color: #e6f6ee;
+}
+
+.cam-found-item__val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
+.cam-bottom-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cam-engine-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: #cfcfd1;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cam-scan-line {
+    animation: none;
+  }
+}
