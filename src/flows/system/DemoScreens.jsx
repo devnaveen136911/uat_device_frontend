@@ -25,6 +25,9 @@ const DIALOGS = {
 const SCENARIO_LABELS = [
   ['otpWrong', 'Every OTP fails'],
   ['kycNameMismatch', 'Aadhaar name does not match PAN'],
+  ['crifTimeoutToCibil', 'CRIF timeout → fallback to CIBIL'],
+  ['noCreditHistory', 'No credit history (NTC)'],
+  ['creditRejected', 'Credit rejected (score 612)'],
   ['onboardingSentBack', 'Application sent back (photo unclear)'],
   ['onboardingRejected', 'Application rejected'],
 ];
@@ -59,7 +62,7 @@ export default function DemoScreens() {
           </section>
 
           <section className="stack">
-            <h3 className="section-title" style={{ margin: 0 }}>Force outcomes (registration)</h3>
+            <h3 className="section-title" style={{ margin: 0 }}>Force outcomes (demo)</h3>
             {SCENARIO_LABELS.map(([k, label]) => (
               <label key={k} className="check-line consent-box">
                 <input type="checkbox" checked={sc[k]} onChange={(e) => setSc(setScenario(k, e.target.checked))} />

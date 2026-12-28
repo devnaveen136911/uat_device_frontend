@@ -1,10 +1,116 @@
 import { mockDelay } from './delay.js';
 import { getScenarios } from './scenarios.js';
-import { isValidLuhn } from '../../utils/format.js';
+import { getStore, updateStore } from './store.js';
+import { isValidLuhn, maskMobile } from '../../utils/format.js';
 
-export async function createLoanFile(payload) {
+function nextFileNo(files) {
+  const nums = (files || [])
+    .map((f) => Number(String(f.fileNo || '').replace(/\D/g, '')))
+    .filter((n) => Number.isFinite(n));
+  const max = nums.length ? Math.max(...nums) : 4824;
+  return `NDP-${max + 1}`;
+}
+
+export async function createLoanFile({ mobile, customerName, productId } = {}) {
   await mockDelay(400, 700);
-  return { ok: true, data: { fileNo: `NDP-${Math.floor(4900 + Math.random() * 900)}`, currentStep: 1, ...payload } };
+  const now = new Date().toISOString();
+  let created;
+  updateStore((s) => {
+    const fileNo = nextFileNo(s.files);
+    const product = productId ? s.products.find((p) => p.id === productId) : null;
+    created = {
+      fileNo,
+      customerName: String(customerName || 'New Customer').trim(),
+      mobileMasked: maskMobile(mobile),
+      pan: null,
+      aadhaarLast4: null,
+      productId: product?.id || null,
+      productName: product ? `${product.brand} ${product.model}` : 'Not selected yet',
+      price: product?.price || 0,
+      loanAmount: 0,
+      downPayment: 0,
+      schemeId: null,
+      tenureMonths: null,
+      emiAmount: 0,
+      currentStep: 1,
+      subStep: 'kyc',
+      status: 'pending',
+      statusLabel: 'KYC pending',
+      nextAction: 'Verify PAN & Aadhaar',
+      consentMobileAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+    return {
+      ...s,
+      files: [created, ...s.files],
+    };
+  });
+  return { ok: true, data: created };
+}
+
+export async function saveLoanStep(fileNo, patch) {
+  await mockDelay(120, 260);
+  let updated = null;
+  updateStore((s) => {
+    const idx = s.files.findIndex((f) => f.fileNo === fileNo);
+    if (idx === -1) return s;
+    updated = {
+      ...s.files[idx],
+      ...patch,
+      updatedAt: new Date().toISOString(),
+    };
+    const files = [...s.files];
+    files[idx] = updated;
+    return { ...s, files };
+  });
+  if (!updated) {
+    return { ok: false, code: 'FILE_NOT_FOUND', message: 'Customer file not found.' };
+  }
+  return { ok: true, data: updated };
+}
+
+export async function verifyCustomerPan({ pan }) {
+  await mockDelay(550, 900);
+  const clean = String(pan || '').trim().toUpperCase();
+  if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(clean)) {
+    return { ok: false, code: 'PAN_INVALID', message: 'Enter PAN in format AAAAA9999A.' };
+  }
+  if (getScenarios().kycNameMismatch) {
+    return { ok: false, code: 'KYC_NAME_MISMATCH', message: 'Name on PAN does not match Aadhaar. Check and retry.' };
+  }
+  return {
+    ok: true,
+    data: { pan: clean, panName: 'RAVI KUMAR VERMA', status: 'Valid', verified: true },
+  };
+}
+
+export async function sendCustomerAadhaarOtp({ aadhaar }) {
+  await mockDelay(500, 800);
+  if (!/^[2-9]\d{11}$/.test(String(aadhaar || ''))) {
+    return { ok: false, code: 'AADHAAR_INVALID', message: 'Enter a valid 12-digit Aadhaar number.' };
+  }
+  return { ok: true, data: { sent: true, last4: String(aadhaar).slice(-4), demoOtp: '123456' } };
+}
+
+export async function verifyCustomerAadhaarOtp({ otp }) {
+  await mockDelay(550, 850);
+  if (getScenarios().otpWrong || String(otp) !== '123456') {
+    return { ok: false, code: 'OTP_INVALID', message: 'Incorrect Aadhaar OTP. Demo OTP is 123456.' };
+  }
+  if (getScenarios().kycNameMismatch) {
+    return { ok: false, code: 'KYC_NAME_MISMATCH', message: 'Name on Aadhaar does not match PAN. Use customer’s own Aadhaar.' };
+  }
+  return {
+    ok: true,
+    data: {
+      verified: true,
+      name: 'Ravi Kumar Verma',
+      dob: '14/05/1994',
+      gender: 'Male',
+      address: '12, Demo Nagar, Satellite, Ahmedabad 380015',
+    },
+  };
 }
 
 export async function verifyImei({ imei1, imei2 }) {
@@ -16,4 +122,11 @@ export async function verifyImei({ imei1, imei2 }) {
     return { ok: false, code: 'IMEI_INVALID', message: 'Enter valid 15-digit IMEI numbers.' };
   }
   return { ok: true, data: { verified: true, imei1, imei2 } };
+}
+
+export async function getLoanFile(fileNo) {
+  await mockDelay(100, 220);
+  const found = getStore().files.find((f) => f.fileNo === fileNo);
+  if (!found) return { ok: false, code: 'FILE_NOT_FOUND', message: 'Customer file not found.' };
+  return { ok: true, data: found };
 }

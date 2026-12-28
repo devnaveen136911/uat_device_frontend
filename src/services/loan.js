@@ -5,4 +5,9 @@ import * as httpAdapter from '../adapters/http/loan.http.js';
 const adapter = isMockMode ? mockAdapter : httpAdapter;
 
 export const createLoanFile = (...args) => adapter.createLoanFile(...args);
+export const saveLoanStep = (...args) => adapter.saveLoanStep(...args);
+export const getLoanFile = (...args) => adapter.getLoanFile(...args);
+export const verifyCustomerPan = (...args) => adapter.verifyCustomerPan(...args);
+export const sendCustomerAadhaarOtp = (...args) => adapter.sendCustomerAadhaarOtp(...args);
+export const verifyCustomerAadhaarOtp = (...args) => adapter.verifyCustomerAadhaarOtp(...args);
 export const verifyImei = (...args) => adapter.verifyImei(...args);

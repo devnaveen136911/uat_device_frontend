@@ -19,6 +19,7 @@ import RegisterFlow from './flows/onboarding/RegisterFlow.jsx';
 import ForgotPassword from './flows/system/ForgotPassword.jsx';
 import SystemState from './flows/system/SystemState.jsx';
 import DemoScreens from './flows/system/DemoScreens.jsx';
+import LoanFlow from './flows/loan/LoanFlow.jsx';
 import { isMockMode } from './config/env.js';
 
 export default function AppRoutes() {
@@ -52,17 +53,8 @@ export default function AppRoutes() {
       <Route path="/support/new/done" element={<SupportDone />} />
       <Route path="/support/:id" element={<TicketDetail />} />
 
-      {/* Flow 4: Customer loan 15 steps (Phases 4-5) */}
-      <Route
-        path="/loan/*"
-        element={
-          <ComingSoon
-            title="New Customer Finance"
-            phase="Phase 4–5"
-            description="The 15-step customer loan flow (KYC, credit gauge, scheme, IMEI, e-Sign, mandate, lock, TVR & payout) arrives in Phases 4–5."
-          />
-        }
-      />
+      {/* Flow 4: Customer loan steps 1-5 (Phase 4) + tracker for 6-15 (Phase 5) */}
+      <Route path="/loan/*" element={<LoanFlow />} />
 
       {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />
