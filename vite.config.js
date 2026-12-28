@@ -55,5 +55,12 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // allow the HTTPS tunnel link (npx cloudflared tunnel --url http://localhost:5173) for phone testing
+    allowedHosts: ['.trycloudflare.com'],
+  },
+  preview: {
+    host: true,
+    port: 4173,
+    allowedHosts: ['.trycloudflare.com'],
   },
 });

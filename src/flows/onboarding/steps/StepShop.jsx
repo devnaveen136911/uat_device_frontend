@@ -29,7 +29,7 @@ function accuracyTone(m) {
 }
 
 export default function StepShop() {
-  const { draft, goNext } = useOnboarding();
+  const { draft, goNext, save: saveDraft } = useOnboarding();
   const s = draft.shop;
   const [photos, setPhotos] = useState(s.photos || {});
   const [loc, setLoc] = useState(s.location);
@@ -39,9 +39,13 @@ export default function StepShop() {
   const [tryNo, setTryNo] = useState(0);
   const [best, setBest] = useState(null); // best fix seen, even when not accurate enough
   const [denied, setDenied] = useState(false);
+  const [noFix, setNoFix] = useState(false); // tried 3 times, the phone gave no location at all
   const [manual, setManual] = useState(Boolean(s.manualAddress));
   const watchRef = useRef(null);
   const timerRef = useRef(null);
+
+  /** Keep photos / location in the saved draft right away, so going back or reloading loses nothing. */
+  const persist = (patch) => saveDraft({ shop: { ...(draft.shop || {}), photos, location: loc, address, brands, ...patch } });
 
   const stopWatch = () => {
     if (watchRef.current != null) navigator.geolocation.clearWatch(watchRef.current);
@@ -52,16 +56,23 @@ export default function StepShop() {
 
   const save = async (fix, demoOverride = false) => {
     const res = await kycService.reverseGeocode({ lat: fix.lat, lng: fix.lng });
-    setLoc({ ...fix, at: new Date().toISOString(), ...(demoOverride ? { demoOverride: true } : {}) });
-    setAddress(res.ok ? res.data.address : '');
+    const location = { ...fix, at: new Date().toISOString(), ...(demoOverride ? { demoOverride: true } : {}) };
+    const addr = res.ok ? res.data.address : '';
+    setLoc(location);
+    setAddress(addr);
     setManual(false);
+    setNoFix(false);
+    persist({ location, address: addr, manualAddress: false });
   };
 
   /** Watch the position for ~10 s, keep the best fix; stop early once it is within 50 m. Auto-retry up to 3 times. */
   const runTry = (n) => {
     setTryNo(n);
     let bestFix = null;
+    let done = false;
     const finish = async () => {
+      if (done) return;
+      done = true;
       stopWatch();
       if (bestFix && bestFix.accuracy <= MAX_ACCURACY_M) {
         await save(bestFix);
@@ -70,6 +81,7 @@ export default function StepShop() {
         runTry(n + 1);
       } else {
         setLocating(false);
+        if (!bestFix) setNoFix(true);
       }
     };
     watchRef.current = navigator.geolocation.watchPosition(
@@ -82,9 +94,16 @@ export default function StepShop() {
         if (fix.accuracy <= MAX_ACCURACY_M) finish();
       },
       (err) => {
-        stopWatch();
-        setLocating(false);
-        if (err.code === 1) setDenied(true);
+        if (err.code === 1) {
+          // permission denied: stop and show the permission dialog
+          done = true;
+          stopWatch();
+          setLocating(false);
+          setDenied(true);
+          return;
+        }
+        // 2 = position unavailable (GPS / Windows location off), 3 = timeout: count as a failed try, go on
+        finish();
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: WATCH_MS },
     );
@@ -99,11 +118,16 @@ export default function StepShop() {
     stopWatch();
     setLoc(null);
     setBest(null);
+    setNoFix(false);
     setLocating(true);
     runTry(1);
   };
 
-  const toggleBrand = (b) => setBrands((x) => (x.includes(b) ? x.filter((y) => y !== b) : [...x, b]));
+  const toggleBrand = (b) => {
+    const next = brands.includes(b) ? brands.filter((y) => y !== b) : [...brands, b];
+    setBrands(next);
+    persist({ brands: next });
+  };
   const photosOk = PHOTOS.filter((p) => p.required).every((p) => photos[p.key]);
   const locOk = Boolean(loc) || (manual && address.trim().length >= 10);
   const ready = photosOk && locOk && brands.length > 0;
@@ -125,7 +149,11 @@ export default function StepShop() {
             hint={p.hint}
             value={photos[p.key]}
             withLocation
-            onChange={(v) => setPhotos((x) => ({ ...x, [p.key]: v }))}
+            onChange={(v) => {
+              const next = { ...photos, [p.key]: v };
+              setPhotos(next);
+              persist({ photos: next });
+            }}
           />
         ))}
       </div>
@@ -140,7 +168,7 @@ export default function StepShop() {
                 <span>{address}</span>
                 <br />
                 <span className={`acc acc--${accuracyTone(loc.accuracy)}`}>Accuracy about {loc.accuracy} m</span>
-                {loc.demoOverride && <><br /><span className="demo-hint">Demo: accepted without 50 m accuracy</span></>}
+                {loc.demoOverride && <><br /><span className="demo-hint">Demo: location accepted without GPS check</span></>}
               </>
             ) : locating ? (
               <span>
@@ -159,8 +187,24 @@ export default function StepShop() {
           </Notice>
         )}
         <button type="button" className="btn-outline" onClick={capture} disabled={locating}>
-          <Navigation size={18} /> {locating ? 'Getting location...' : loc || failed ? 'Capture again' : 'Capture location'}
+          <Navigation size={18} /> {locating ? 'Getting location...' : loc || failed || noFix ? 'Capture again' : 'Capture location'}
         </button>
+        {noFix && !locating && !loc && (
+          <Notice tone="error">
+            We could not get your location. Turn on Location (GPS) on the phone - on a laptop, Windows Settings &gt;
+            Privacy &gt; Location - then tap Capture again.
+          </Notice>
+        )}
+        {noFix && !locating && !loc && isMockMode && (
+          <button type="button" className="link-btn" onClick={() => save({ lat: 23.0225, lng: 72.5714, accuracy: 30 }, true)}>
+            Demo: use a sample shop location
+          </button>
+        )}
+        {(failed || noFix) && !locating && !loc && !manual && (
+          <button type="button" className="link-btn" onClick={() => setManual(true)}>
+            Still not working? Enter shop address manually (needs a field visit)
+          </button>
+        )}
         {failed && isMockMode && (
           <button type="button" className="link-btn" onClick={() => save(best, true)}>
             Demo: accept anyway (laptop Wi-Fi location)

@@ -16,6 +16,7 @@ import StepAgreement from './steps/StepAgreement.jsx';
 import StepEsign from './steps/StepEsign.jsx';
 import StepSignOtp from './steps/StepSignOtp.jsx';
 import StepDone from './steps/StepDone.jsx';
+import ResumeChoice from './ResumeChoice.jsx';
 import './onboarding.css';
 
 const SCREENS = {
@@ -55,7 +56,10 @@ function StepRoute() {
   return <Screen key={step} />;
 }
 
-/** /register: resume an unfinished registration, or start fresh if the last one was completed. */
+/**
+ * /register: nothing saved -> start at mobile; finished earlier -> start fresh;
+ * unfinished registration saved -> ask "Continue" or "Start new" (ResumeChoice).
+ */
 function StartOrResume() {
   const { draft, reset } = useOnboarding();
   const finished = Boolean(draft?.agreementSigned);
@@ -63,7 +67,8 @@ function StartOrResume() {
     if (finished) reset();
   }, [finished, reset]);
   if (!draft || finished) return <div className="ob-loading">Loading...</div>;
-  return <Navigate to={`/register/${draft.step || 'mobile'}`} replace />;
+  if (!draft.step || draft.step === 'mobile') return <Navigate to="/register/mobile" replace />;
+  return <ResumeChoice />;
 }
 
 export default function RegisterFlow() {
