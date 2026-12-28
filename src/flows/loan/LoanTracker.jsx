@@ -4,7 +4,6 @@ import AppBar from '../../components/AppBar.jsx';
 import Card from '../../components/Card.jsx';
 import StatusChip from '../../components/StatusChip.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
-import Notice from '../../components/Notice.jsx';
 import { useLoan } from './LoanContext.jsx';
 import { LOAN_STEPS, resumeRouteForFile } from './loanSteps.js';
 import { formatRs } from '../../utils/format.js';
@@ -13,7 +12,7 @@ export default function LoanTracker() {
   const navigate = useNavigate();
   const { file } = useLoan();
   const current = Number(file.currentStep || 1);
-  const canResumePhase4 = current <= 5 && file.status !== 'rejected' && file.status !== 'cancelled';
+  const canResume = file.status !== 'rejected' && file.status !== 'cancelled' && file.status !== 'approved';
 
   return (
     <>
@@ -25,7 +24,7 @@ export default function LoanTracker() {
         rightSlot={<span className="file-pill">{file.fileNo}</span>}
       />
 
-      <main className={`screen-scroll ${canResumePhase4 ? 'with-sticky-cta' : ''}`}>
+      <main className={`screen-scroll ${canResume ? 'with-sticky-cta' : ''}`}>
         <div className="loan-body">
           <Card className="stack">
             <div className="tracker-top">
@@ -43,18 +42,12 @@ export default function LoanTracker() {
             )}
           </Card>
 
-          {current > 5 && file.status !== 'approved' && (
-            <Notice tone="info">
-              Steps 1–5 are saved! Steps 6–15 (IMEI, e-Sign, mandate, device lock, invoice, TVR & payout) will be built in <b>Phase 5</b>.
-            </Notice>
-          )}
-
           <Card style={{ padding: '4px 6px' }}>
             <ul className="tracker-list">
               {LOAN_STEPS.map((s) => {
                 const done = file.status === 'approved' || s.num < current;
                 const isCurrent = file.status !== 'approved' && s.num === current;
-                const clickable = Boolean(s.path) && s.num <= Math.max(current, 5);
+                const clickable = Boolean(s.path) && (file.status === 'approved' || s.num <= current);
                 return (
                   <li key={s.num}>
                     <button
@@ -72,11 +65,7 @@ export default function LoanTracker() {
                         <b>{s.title}</b>
                         <span>{s.sub}</span>
                       </span>
-                      {s.phase === 5 ? (
-                        <span className="tracker-tag">Phase 5</span>
-                      ) : clickable ? (
-                        <ChevronRight size={18} color="var(--color-ink-muted)" />
-                      ) : null}
+                      {clickable ? <ChevronRight size={18} color="var(--color-ink-muted)" /> : null}
                     </button>
                   </li>
                 );
@@ -86,10 +75,12 @@ export default function LoanTracker() {
         </div>
       </main>
 
-      {canResumePhase4 && (
+      {canResume && (
         <StickyCta
           label={`Continue step ${current} of 15`}
           onClick={() => navigate(resumeRouteForFile(file))}
+          secondaryLabel="Cancel file"
+          onSecondaryClick={() => navigate(`/loan/${file.fileNo}/cancel`)}
         />
       )}
     </>

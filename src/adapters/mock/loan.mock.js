@@ -130,3 +130,61 @@ export async function getLoanFile(fileNo) {
   if (!found) return { ok: false, code: 'FILE_NOT_FOUND', message: 'Customer file not found.' };
   return { ok: true, data: found };
 }
+
+export async function completePayout(fileNo) {
+  await mockDelay(600, 900);
+  const utr = `DEMO${new Date().toISOString().slice(0, 10).replace(/-/g, '')}${Math.floor(1000 + Math.random() * 8999)}`;
+  const now = new Date().toISOString();
+  let updated = null;
+  updateStore((s) => {
+    const idx = s.files.findIndex((f) => f.fileNo === fileNo);
+    if (idx === -1) return s;
+    const f = s.files[idx];
+    updated = {
+      ...f,
+      utr,
+      paidAt: now,
+      currentStep: 15,
+      status: 'approved',
+      statusLabel: 'Paid',
+      nextAction: 'View payout details',
+      updatedAt: now,
+    };
+    const files = [...s.files];
+    files[idx] = updated;
+    const notif = {
+      id: `n-${Date.now()}`,
+      title: `Payout credited: ${fileNo}`,
+      body: `Rs ${Number(f.loanAmount || 0).toLocaleString('en-IN')} credited via NEFT (${utr}).`,
+      read: false,
+      at: now,
+      link: `/files/${fileNo}`,
+    };
+    return { ...s, files, notifications: [notif, ...(s.notifications || [])] };
+  });
+  if (!updated) return { ok: false, code: 'FILE_NOT_FOUND', message: 'Customer file not found.' };
+  return { ok: true, data: updated };
+}
+
+export async function cancelLoanFile(fileNo, reason) {
+  await mockDelay(400, 650);
+  const now = new Date().toISOString();
+  let updated = null;
+  updateStore((s) => {
+    const idx = s.files.findIndex((f) => f.fileNo === fileNo);
+    if (idx === -1) return s;
+    updated = {
+      ...s.files[idx],
+      status: 'cancelled',
+      statusLabel: 'Cancelled',
+      nextAction: 'File closed',
+      cancelReason: reason || 'Cancelled by retailer.',
+      updatedAt: now,
+    };
+    const files = [...s.files];
+    files[idx] = updated;
+    return { ...s, files };
+  });
+  if (!updated) return { ok: false, code: 'FILE_NOT_FOUND', message: 'Customer file not found.' };
+  return { ok: true, data: updated };
+}

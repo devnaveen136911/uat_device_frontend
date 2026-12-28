@@ -5,3 +5,4 @@ import * as httpAdapter from '../adapters/http/mandate.http.js';
 const adapter = isMockMode ? mockAdapter : httpAdapter;
 
 export const initiateMandate = (...args) => adapter.initiateMandate(...args);
+export const checkMandateStatus = (...args) => adapter.checkMandateStatus(...args);

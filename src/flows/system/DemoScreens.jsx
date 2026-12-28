@@ -28,6 +28,10 @@ const SCENARIO_LABELS = [
   ['crifTimeoutToCibil', 'CRIF timeout → fallback to CIBIL'],
   ['noCreditHistory', 'No credit history (NTC)'],
   ['creditRejected', 'Credit rejected (score 612)'],
+  ['imeiMismatch', 'IMEI mismatch on box scan'],
+  ['mandateFailed', 'Bank mandate failed'],
+  ['lockPending', 'Device lock enrolment pending'],
+  ['tvrFailed', 'TVR call failed'],
   ['onboardingSentBack', 'Application sent back (photo unclear)'],
   ['onboardingRejected', 'Application rejected'],
 ];

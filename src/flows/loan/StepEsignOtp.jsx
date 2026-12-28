@@ -1,0 +1,104 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import AppBar from '../../components/AppBar.jsx';
+import Card from '../../components/Card.jsx';
+import Notice from '../../components/Notice.jsx';
+import OtpPanel from '../../components/OtpPanel.jsx';
+import StepRing from './StepRing.jsx';
+import { useLoan } from './LoanContext.jsx';
+import * as esignService from '../../services/esign.js';
+
+export default function StepEsignOtp() {
+  const navigate = useNavigate();
+  const { file, updateFile } = useLoan();
+  const [consent, setConsent] = useState(false);
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const handleStart = async () => {
+    setBusy(true);
+    await esignService.startEsign({ fileNo: file.fileNo });
+    setBusy(false);
+    setOtpOpen(true);
+  };
+
+  const handleVerified = async (data) => {
+    await updateFile({
+      esignSigned: true,
+      esignSignedAt: data.signedAt,
+      esignRefId: data.refId,
+      currentStep: Math.max(Number(file.currentStep || 1), 8),
+      statusLabel: 'Mandate pending',
+      nextAction: 'Register bank mandate',
+    });
+    navigate(`/loan/${file.fileNo}/esign/done`, { replace: true });
+  };
+
+  return (
+    <>
+      <AppBar
+        title="Aadhaar e-Sign OTP"
+        showBack
+        backTo={`/loan/${file.fileNo}/esign`}
+        showActions={false}
+        rightSlot={<StepRing current={7} total={15} />}
+      />
+
+      <main className="screen-scroll">
+        <div className="loan-body">
+          <div className="loan-head">
+            <h2>Sign with Aadhaar OTP</h2>
+            <p>One OTP signs KFS, Sanction Letter and Loan Agreement together.</p>
+          </div>
+
+          <Notice tone="info">
+            Demo e-Sign provider screen (Digio). Real provider opens in production.
+          </Notice>
+
+          <Card className="stack">
+            <p style={{ fontSize: 14 }}>
+              Borrower: <b>{file.customerName}</b><br />
+              Aadhaar: <b>XXXX XXXX {file.aadhaarLast4 || '7890'}</b>
+            </p>
+
+            <label className="check-line">
+              <input
+                type="checkbox"
+                checked={consent}
+                disabled={otpOpen}
+                onChange={(e) => setConsent(e.target.checked)}
+              />
+              <span>
+                I have read and agree to sign the KFS, Sanction Letter and Loan Agreement using Aadhaar e-Sign.
+              </span>
+            </label>
+
+            {!otpOpen && (
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={!consent || busy}
+                onClick={handleStart}
+              >
+                {busy ? 'Requesting OTP...' : 'Send e-Sign OTP'}
+              </button>
+            )}
+          </Card>
+
+          {otpOpen && (
+            <Card>
+              <OtpPanel
+                sentTo={`Aadhaar XXXX XXXX ${file.aadhaarLast4 || '7890'}`}
+                idPrefix="esign-otp"
+                verifyLabel="Verify & sign all 3 docs"
+                onVerify={(otp) => esignService.verifyEsignOtp({ otp })}
+                onResend={() => esignService.startEsign({ fileNo: file.fileNo })}
+                onVerified={handleVerified}
+              />
+            </Card>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}

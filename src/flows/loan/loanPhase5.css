@@ -1,0 +1,129 @@
+/* Phase 5 additions for Flow 4 steps 6–15 */
+
+.cancel-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.cancel-link-btn:hover {
+  color: var(--color-primary-dark);
+}
+
+.imei-scan-box {
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-low);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.imei-scan-box.is-scanned {
+  border-style: solid;
+  border-color: var(--color-green);
+  background: var(--color-green-soft);
+}
+
+.doc-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.doc-item__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.doc-item__icon.is-signed {
+  background: var(--color-green-soft);
+  color: var(--color-green-dark);
+}
+
+.doc-item__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-item__meta b {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 14px;
+}
+
+.doc-item__meta span {
+  display: block;
+  font-size: 12px;
+  color: var(--color-ink-secondary);
+}
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 18px 16px;
+}
+
+.qr-box {
+  width: 164px;
+  height: 164px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 2px solid var(--color-ink);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lock-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-high);
+  overflow: hidden;
+}
+
+.lock-progress__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-green);
+  transition: width 500ms ease;
+}
+
+.payout-utr {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-container);
+  color: var(--color-ink);
+}

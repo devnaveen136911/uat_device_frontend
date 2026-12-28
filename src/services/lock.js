@@ -4,4 +4,5 @@ import * as httpAdapter from '../adapters/http/lock.http.js';
 
 const adapter = isMockMode ? mockAdapter : httpAdapter;
 
+export const registerLock = (...args) => adapter.registerLock(...args);
 export const checkLockStatus = (...args) => adapter.checkLockStatus(...args);

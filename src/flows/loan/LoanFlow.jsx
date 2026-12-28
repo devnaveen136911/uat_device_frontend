@@ -10,8 +10,26 @@ import StepLimit from './StepLimit.jsx';
 import StepProductDetail from './StepProductDetail.jsx';
 import StepScheme from './StepScheme.jsx';
 import StepSchedule from './StepSchedule.jsx';
+import StepImei from './StepImei.jsx';
+import StepImeiManual from './StepImeiManual.jsx';
+import StepEsignGuide from './StepEsignGuide.jsx';
+import StepEsignPreview from './StepEsignPreview.jsx';
+import StepEsignOtp from './StepEsignOtp.jsx';
+import StepEsignDone from './StepEsignDone.jsx';
+import StepMandate from './StepMandate.jsx';
+import StepMandateWait from './StepMandateWait.jsx';
+import StepMandateResult from './StepMandateResult.jsx';
+import StepLock from './StepLock.jsx';
+import StepDocs from './StepDocs.jsx';
+import StepMoreDetails from './StepMoreDetails.jsx';
+import StepCharges from './StepCharges.jsx';
+import StepSubmitted from './StepSubmitted.jsx';
+import StepTvr from './StepTvr.jsx';
+import StepPayout from './StepPayout.jsx';
+import StepCancelFile from './StepCancelFile.jsx';
 import { resumeRouteForFile } from './loanSteps.js';
 import './loan.css';
+import './loanPhase5.css';
 
 function ResumeRedirect() {
   const { file } = useLoan();
@@ -32,6 +50,23 @@ function FileLoanRoutes() {
         <Route path="product/:id" element={<StepProductDetail />} />
         <Route path="scheme" element={<StepScheme />} />
         <Route path="schedule" element={<StepSchedule />} />
+        <Route path="imei" element={<StepImei />} />
+        <Route path="imei-manual" element={<StepImeiManual />} />
+        <Route path="esign" element={<StepEsignGuide />} />
+        <Route path="esign/doc/:docKey" element={<StepEsignPreview />} />
+        <Route path="esign/otp" element={<StepEsignOtp />} />
+        <Route path="esign/done" element={<StepEsignDone />} />
+        <Route path="mandate" element={<StepMandate />} />
+        <Route path="mandate/wait" element={<StepMandateWait />} />
+        <Route path="mandate/result" element={<StepMandateResult />} />
+        <Route path="lock" element={<StepLock />} />
+        <Route path="docs" element={<StepDocs />} />
+        <Route path="more" element={<StepMoreDetails />} />
+        <Route path="charges" element={<StepCharges />} />
+        <Route path="submitted" element={<StepSubmitted />} />
+        <Route path="tvr" element={<StepTvr />} />
+        <Route path="payout" element={<StepPayout />} />
+        <Route path="cancel" element={<StepCancelFile />} />
         <Route path="*" element={<Navigate to="tracker" replace />} />
       </Routes>
     </LoanProvider>
