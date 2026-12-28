@@ -5,6 +5,7 @@ import Card from '../../components/Card.jsx';
 import Notice from '../../components/Notice.jsx';
 import OtpPanel from '../../components/OtpPanel.jsx';
 import StepRing from './StepRing.jsx';
+import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as esignService from '../../services/esign.js';
 
@@ -15,10 +16,17 @@ export default function StepEsignOtp() {
   const [otpOpen, setOtpOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const [error, setError] = useState(null);
+
   const handleStart = async () => {
+    setError(null);
     setBusy(true);
-    await esignService.startEsign({ fileNo: file.fileNo });
+    const res = await esignService.startEsign({ fileNo: file.fileNo });
     setBusy(false);
+    if (!res.ok) {
+      setError(res);
+      return;
+    }
     setOtpOpen(true);
   };
 
@@ -72,6 +80,8 @@ export default function StepEsignOtp() {
                 I have read and agree to sign the KFS, Sanction Letter and Loan Agreement using Aadhaar e-Sign.
               </span>
             </label>
+
+            {error && <LoanErrorState error={error} onRetry={handleStart} onClear={() => setError(null)} />}
 
             {!otpOpen && (
               <button

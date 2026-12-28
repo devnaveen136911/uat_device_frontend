@@ -8,4 +8,9 @@ const adapter = isMockMode ? mockAdapter : httpAdapter;
 export const pullCreditScore = (...args) => adapter.pullCreditScore(...args);
 export const bandForScore = mockAdapter.bandForScore;
 export const limitForScore = mockAdapter.limitForScore;
-export const isCrifFallbackSimulated = () => (isMockMode ? Boolean(getScenarios().crifTimeoutToCibil) : false);
+export const isSlowSimulated = () => {
+  if (!isMockMode) return false;
+  const s = getScenarios();
+  return Boolean(s.vendorSlow || s.crifTimeoutToCibil);
+};
+export const isCrifFallbackSimulated = isSlowSimulated;

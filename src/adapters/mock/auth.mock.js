@@ -1,5 +1,5 @@
 import { mockDelay } from './delay.js';
-import { getScenarios } from './scenarios.js';
+import { checkTechnicalScenario, getScenarios } from './scenarios.js';
 import { getStore, updateStore } from './store.js';
 
 export const DEMO_OTP = '123456';
@@ -49,6 +49,8 @@ export async function loginWithMpin({ mpin }) {
 
 export async function sendOtp({ mobile }) {
   await mockDelay(400, 700);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (!/^\d{10}$/.test(String(mobile || '').replace(/\D/g, ''))) {
     return { ok: false, code: 'MOBILE_INVALID', message: 'Enter a valid 10-digit mobile number.' };
   }
@@ -57,6 +59,8 @@ export async function sendOtp({ mobile }) {
 
 export async function verifyOtp({ otp }) {
   await mockDelay(400, 700);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (getScenarios().otpWrong || String(otp || '') !== DEMO_OTP) {
     return { ok: false, code: 'OTP_INVALID', message: 'Incorrect OTP. Demo OTP is 123456.' };
   }

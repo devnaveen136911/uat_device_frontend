@@ -4,8 +4,9 @@ import { Camera, Clock, MapPin } from 'lucide-react';
 import AppBar from '../../components/AppBar.jsx';
 import Dialog from '../../components/Dialog.jsx';
 import Notice from '../../components/Notice.jsx';
-import { getScenarios, setScenario } from '../../adapters/mock/scenarios.js';
+import { getScenarios, SCENARIO_META, setScenario, subscribeScenarios } from '../../adapters/mock/scenarios.js';
 import { resetDemoData } from '../../adapters/mock/store.js';
+import { useEffect } from 'react';
 import '../../components/forms.css';
 import './system.css';
 
@@ -22,26 +23,13 @@ const DIALOGS = {
   location: { icon: <MapPin size={26} />, title: 'Allow location', text: 'We need your shop location once to verify the shop. Turn on location and try again.', primary: 'Try again' },
 };
 
-const SCENARIO_LABELS = [
-  ['otpWrong', 'Every OTP fails'],
-  ['kycNameMismatch', 'Aadhaar name does not match PAN'],
-  ['crifTimeoutToCibil', 'CRIF timeout → fallback to CIBIL'],
-  ['noCreditHistory', 'No credit history (NTC)'],
-  ['creditRejected', 'Credit rejected (score 612)'],
-  ['imeiMismatch', 'IMEI mismatch on box scan'],
-  ['mandateFailed', 'Bank mandate failed'],
-  ['lockPending', 'Device lock enrolment pending'],
-  ['tvrFailed', 'TVR call failed'],
-  ['onboardingSentBack', 'Application sent back (photo unclear)'],
-  ['onboardingRejected', 'Application rejected'],
-];
-
-/** Demo-only page to show Flow 0 system screens, dialogs and force onboarding outcomes. */
+/** Demo-only page to show Flow 0 system screens, dialogs and force onboarding/loan outcomes. */
 export default function DemoScreens() {
   const navigate = useNavigate();
   const [dlg, setDlg] = useState(null);
   const [sc, setSc] = useState(getScenarios());
   const [msg, setMsg] = useState('');
+  useEffect(() => subscribeScenarios(setSc), []);
   const d = dlg && DIALOGS[dlg];
 
   return (
@@ -67,10 +55,13 @@ export default function DemoScreens() {
 
           <section className="stack">
             <h3 className="section-title" style={{ margin: 0 }}>Force outcomes (demo)</h3>
-            {SCENARIO_LABELS.map(([k, label]) => (
-              <label key={k} className="check-line consent-box">
-                <input type="checkbox" checked={sc[k]} onChange={(e) => setSc(setScenario(k, e.target.checked))} />
-                <span>{label}</span>
+            {SCENARIO_META.map((item) => (
+              <label key={item.key} className="check-line consent-box">
+                <input type="checkbox" checked={Boolean(sc[item.key])} onChange={(e) => setSc(setScenario(item.key, e.target.checked))} />
+                <span>
+                  <b style={{ display: 'block', fontSize: 14 }}>{item.label}</b>
+                  <span className="form-hint" style={{ display: 'block' }}>{item.desc}</span>
+                </span>
               </label>
             ))}
             <span className="form-hint">Resets when the app reloads.</span>

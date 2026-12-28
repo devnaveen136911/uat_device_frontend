@@ -6,6 +6,7 @@ import Card from '../../components/Card.jsx';
 import Notice from '../../components/Notice.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
+import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as lockService from '../../services/lock.js';
 
@@ -42,7 +43,12 @@ export default function StepLock() {
     setError('');
     setBusy(true);
     setStage(1);
-    await lockService.registerLock({ fileNo: file.fileNo, imei1: file.imei1 });
+    const reg = await lockService.registerLock({ fileNo: file.fileNo, imei1: file.imei1 });
+    if (!reg.ok) {
+      setBusy(false);
+      setError(reg);
+      return;
+    }
 
     setStage(2);
     await new Promise((r) => setTimeout(r, 2400));
@@ -51,7 +57,7 @@ export default function StepLock() {
     setBusy(false);
 
     if (!res.ok) {
-      setError(res.message);
+      setError(res);
       return;
     }
 
@@ -132,7 +138,7 @@ export default function StepLock() {
                 <b>Device enrolled!</b> Lock protection is active on {file.productName}.
               </Notice>
             )}
-            {error && <Notice tone="error">{error}</Notice>}
+            {error && <LoanErrorState error={error} onRetry={runEnrolment} onClear={() => setError('')} />}
           </Card>
 
           <button

@@ -1,0 +1,124 @@
+.demo-fab {
+  position: fixed;
+  left: 10px;
+  bottom: calc(var(--bottomnav-height, 70px) + 12px);
+  z-index: 65;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(26, 28, 29, 0.88);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.demo-fab.has-active {
+  background: var(--color-primary);
+}
+
+.demo-fab__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fde047;
+}
+
+.demo-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 17, 20, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.demo-sheet {
+  width: 100%;
+  max-height: 82vh;
+  background: var(--color-surface);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.demo-sheet__head {
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.demo-sheet__head h2 {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.demo-sheet__body {
+  padding: 12px 16px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.demo-sc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.demo-sc-row.is-on {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.demo-sc-row input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.demo-sc-row b {
+  display: block;
+  font-size: 13px;
+  color: var(--color-ink);
+}
+
+.demo-sc-row span {
+  display: block;
+  font-size: 12px;
+  color: var(--color-ink-secondary);
+}
+
+.demo-links-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.demo-link-pill {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-ink);
+}

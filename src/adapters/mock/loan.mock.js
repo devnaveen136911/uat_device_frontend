@@ -1,5 +1,5 @@
 import { mockDelay } from './delay.js';
-import { getScenarios } from './scenarios.js';
+import { checkTechnicalScenario, getScenarios, isVendorSlow } from './scenarios.js';
 import { getStore, updateStore } from './store.js';
 import { isValidLuhn, maskMobile } from '../../utils/format.js';
 
@@ -71,7 +71,9 @@ export async function saveLoanStep(fileNo, patch) {
 }
 
 export async function verifyCustomerPan({ pan }) {
-  await mockDelay(550, 900);
+  await mockDelay(isVendorSlow() ? 1600 : 550, isVendorSlow() ? 2200 : 900);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   const clean = String(pan || '').trim().toUpperCase();
   if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(clean)) {
     return { ok: false, code: 'PAN_INVALID', message: 'Enter PAN in format AAAAA9999A.' };
@@ -81,20 +83,24 @@ export async function verifyCustomerPan({ pan }) {
   }
   return {
     ok: true,
-    data: { pan: clean, panName: 'RAVI KUMAR VERMA', status: 'Valid', verified: true },
+    data: { pan: clean, panName: 'RAVI KUMAR VERMA', status: 'Valid', verified: true, backupUsed: isVendorSlow() },
   };
 }
 
 export async function sendCustomerAadhaarOtp({ aadhaar }) {
-  await mockDelay(500, 800);
+  await mockDelay(isVendorSlow() ? 1500 : 500, isVendorSlow() ? 2100 : 800);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (!/^[2-9]\d{11}$/.test(String(aadhaar || ''))) {
     return { ok: false, code: 'AADHAAR_INVALID', message: 'Enter a valid 12-digit Aadhaar number.' };
   }
-  return { ok: true, data: { sent: true, last4: String(aadhaar).slice(-4), demoOtp: '123456' } };
+  return { ok: true, data: { sent: true, last4: String(aadhaar).slice(-4), demoOtp: '123456', backupUsed: isVendorSlow() } };
 }
 
 export async function verifyCustomerAadhaarOtp({ otp }) {
-  await mockDelay(550, 850);
+  await mockDelay(isVendorSlow() ? 1500 : 550, isVendorSlow() ? 2100 : 850);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (getScenarios().otpWrong || String(otp) !== '123456') {
     return { ok: false, code: 'OTP_INVALID', message: 'Incorrect Aadhaar OTP. Demo OTP is 123456.' };
   }
@@ -109,12 +115,15 @@ export async function verifyCustomerAadhaarOtp({ otp }) {
       dob: '14/05/1994',
       gender: 'Male',
       address: '12, Demo Nagar, Satellite, Ahmedabad 380015',
+      backupUsed: isVendorSlow(),
     },
   };
 }
 
 export async function verifyImei({ imei1, imei2 }) {
   await mockDelay(400, 700);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (getScenarios().imeiMismatch) {
     return { ok: false, code: 'IMEI_MISMATCH', message: 'IMEI does not match the scanned box label.' };
   }

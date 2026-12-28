@@ -1,8 +1,10 @@
 import { mockDelay } from './delay.js';
-import { getScenarios } from './scenarios.js';
+import { checkTechnicalScenario, getScenarios } from './scenarios.js';
 
 export async function registerLock({ fileNo, imei1 }) {
   await mockDelay(450, 750);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   return {
     ok: true,
     data: {
@@ -15,6 +17,8 @@ export async function registerLock({ fileNo, imei1 }) {
 
 export async function checkLockStatus() {
   await mockDelay(450, 800);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (getScenarios().lockPending) {
     return { ok: false, code: 'LOCK_PENDING', message: 'Device lock enrolment is still pending. Connect phone to Wi-Fi and retry.' };
   }

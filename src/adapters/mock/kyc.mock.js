@@ -1,5 +1,5 @@
 import { mockDelay } from './delay.js';
-import { getScenarios } from './scenarios.js';
+import { checkTechnicalScenario, getScenarios, isVendorSlow } from './scenarios.js';
 
 const FAKE_BUSINESS = {
   legalName: 'SHREE SAI MOBILE POINT',
@@ -28,27 +28,33 @@ export async function verifyGstin({ gstin }) {
 }
 
 export async function verifyPan({ pan }) {
-  await mockDelay(600, 900);
+  await mockDelay(isVendorSlow() ? 1800 : 600, isVendorSlow() ? 2400 : 900);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   const clean = String(pan || '').trim().toUpperCase();
   if (!/^[A-Z]{5}\d{4}[A-Z]$/.test(clean)) return { ok: false, code: 'PAN_INVALID', message: 'Enter PAN in format AAAAA9999A.' };
-  return { ok: true, data: { pan: clean, name: 'RAMESH SHARMA', status: 'Valid', verified: true } };
+  return { ok: true, data: { pan: clean, name: 'RAMESH SHARMA', status: 'Valid', verified: true, backupUsed: isVendorSlow() } };
 }
 
 export async function sendAadhaarOtp({ aadhaar }) {
-  await mockDelay(600, 900);
+  await mockDelay(isVendorSlow() ? 1600 : 600, isVendorSlow() ? 2200 : 900);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (!/^[2-9]\d{11}$/.test(String(aadhaar || ''))) return { ok: false, code: 'AADHAAR_INVALID', message: 'Enter a valid 12-digit Aadhaar number.' };
-  return { ok: true, data: { sent: true, last4: String(aadhaar).slice(-4), demoOtp: '123456' } };
+  return { ok: true, data: { sent: true, last4: String(aadhaar).slice(-4), demoOtp: '123456', backupUsed: isVendorSlow() } };
 }
 
 export async function verifyAadhaarOtp({ otp }) {
-  await mockDelay(600, 900);
+  await mockDelay(isVendorSlow() ? 1600 : 600, isVendorSlow() ? 2200 : 900);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (getScenarios().otpWrong || String(otp) !== '123456') {
     return { ok: false, code: 'OTP_INVALID', message: 'Incorrect Aadhaar OTP. Demo OTP is 123456.' };
   }
   if (getScenarios().kycNameMismatch) {
     return { ok: false, code: 'KYC_NAME_MISMATCH', message: 'Name on Aadhaar does not match PAN. Use the owner’s own Aadhaar.' };
   }
-  return { ok: true, data: { name: 'Ramesh Sharma', dob: 'XX/XX/1988', gender: 'M', verified: true } };
+  return { ok: true, data: { name: 'Ramesh Sharma', dob: 'XX/XX/1988', gender: 'M', verified: true, backupUsed: isVendorSlow() } };
 }
 
 export async function matchSelfie() {

@@ -1,5 +1,5 @@
 import { mockDelay } from './delay.js';
-import { getScenarios } from './scenarios.js';
+import { checkTechnicalScenario, getScenarios, isVendorSlow } from './scenarios.js';
 
 export function limitForScore(score) {
   if (score == null) return 15000;
@@ -18,8 +18,11 @@ export function bandForScore(score) {
 }
 
 export async function pullCreditScore({ monthlyIncome = '15k-25k', existingEmi = 0 } = {}) {
-  await mockDelay(1900, 2600);
   const s = getScenarios();
+  const slow = isVendorSlow() || Boolean(s.crifTimeoutToCibil);
+  await mockDelay(slow ? 2300 : 1800, slow ? 3000 : 2500);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   const checkedAt = new Date().toISOString();
 
   if (s.noCreditHistory) {
@@ -64,9 +67,9 @@ export async function pullCreditScore({ monthlyIncome = '15k-25k', existingEmi =
     };
   }
 
-  const fallbackUsed = Boolean(s.crifTimeoutToCibil);
-  const bureau = fallbackUsed ? 'CIBIL' : 'CRIF';
-  const bureauName = fallbackUsed ? 'TransUnion CIBIL' : 'CRIF High Mark';
+  const fallbackUsed = Boolean(s.crifTimeoutToCibil || s.vendorSlow);
+  const bureau = fallbackUsed ? 'BACKUP' : 'PRIMARY';
+  const bureauName = fallbackUsed ? 'Credit bureau (backup)' : 'Credit bureau';
   const score = fallbackUsed ? 758 : 742;
   const approvedLimit = limitForScore(score);
   const bandLabel = score >= 750 ? '750+' : score >= 700 ? '700–749' : '650–699';
@@ -84,7 +87,7 @@ export async function pullCreditScore({ monthlyIncome = '15k-25k', existingEmi =
       maxTenure: 12,
       checkedAt,
       reasons: [
-        `Bureau score band ${bandLabel} (${bureauName}) → limit Rs ${approvedLimit.toLocaleString('en-IN')}`,
+        `Credit score band ${bandLabel} → limit Rs ${approvedLimit.toLocaleString('en-IN')}`,
         `Income Rs ${monthlyIncome}, existing EMIs Rs ${Number(existingEmi || 0).toLocaleString('en-IN')} → EMI capacity OK`,
         'No overdue in last 12 months',
         'Shop risk: Low',

@@ -63,7 +63,7 @@ export default function StepLimit() {
               mode={isNtc ? 'empty' : 'settle'}
               tone={band.tone}
               label={isNtc ? 'New to credit · Starter limit' : `Credit score ${score ?? '—'} · ${band.label}`}
-              meta={`Report from ${file.creditBureau || 'CRIF High Mark'} · ${formatDate(file.creditCheckedAt || new Date().toISOString())}${file.creditFallbackUsed ? ' (CIBIL backup used)' : ''}`}
+              meta={`Report from ${file.creditBureau || 'Credit bureau'} · ${formatDate(file.creditCheckedAt || new Date().toISOString())}${file.creditFallbackUsed ? ' (backup used)' : ''}`}
             />
           </Card>
 

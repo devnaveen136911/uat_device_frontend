@@ -6,6 +6,7 @@ import Card from '../../components/Card.jsx';
 import OtpPanel from '../../components/OtpPanel.jsx';
 import Notice from '../../components/Notice.jsx';
 import StepRing from './StepRing.jsx';
+import LoanErrorState from './LoanErrorState.jsx';
 import * as authService from '../../services/auth.js';
 import * as loanService from '../../services/loan.js';
 import { isMobile, onlyDigits } from '../../utils/validators.js';
@@ -38,7 +39,7 @@ export default function StepNewMobile() {
     const res = await authService.sendOtp({ mobile });
     setBusy(false);
     if (!res.ok) {
-      setError(res.message);
+      setError(res);
       return;
     }
     setOtpSent(true);
@@ -136,7 +137,7 @@ export default function StepNewMobile() {
               </span>
             </label>
 
-            {error && <p className="form-error" role="alert">{error}</p>}
+            {error && <LoanErrorState error={error} onRetry={handleSendOtp} onClear={() => setError('')} />}
 
             {!otpSent && (
               <button

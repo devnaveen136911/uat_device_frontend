@@ -4,9 +4,9 @@ import { Camera, CheckCircle2, ScanLine } from 'lucide-react';
 import AppBar from '../../components/AppBar.jsx';
 import BarcodeScanner from '../../components/BarcodeScanner.jsx';
 import Card from '../../components/Card.jsx';
-import Notice from '../../components/Notice.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
+import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as loanService from '../../services/loan.js';
 import { isValidLuhn } from '../../utils/format.js';
@@ -56,6 +56,10 @@ export default function StepImei() {
     setBusy(false);
 
     if (!res.ok) {
+      if (['SERVICE_BUSY', 'SESSION_EXPIRED', 'VENDOR_UNAVAILABLE'].includes(res.code)) {
+        setError(res);
+        return;
+      }
       const nextTries = tries + 1;
       setTries(nextTries);
       if (nextTries >= 2) {
@@ -189,7 +193,7 @@ export default function StepImei() {
               />
             </div>
 
-            {error && <Notice tone="error">{error}</Notice>}
+            {error && <LoanErrorState error={error} onRetry={handleVerify} onClear={() => setError('')} />}
 
             <button
               type="button"

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppBar from '../../components/AppBar.jsx';
 import Card from '../../components/Card.jsx';
-import Notice from '../../components/Notice.jsx';
 import OtpPanel from '../../components/OtpPanel.jsx';
 import VerifiedRows from '../../components/VerifiedRows.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
+import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as loanService from '../../services/loan.js';
 import { isAadhaar, isPan, onlyDigits, upper } from '../../utils/validators.js';
@@ -48,7 +48,7 @@ export default function StepKyc() {
     const res = await loanService.verifyCustomerPan({ pan: clean });
     setPanBusy(false);
     if (!res.ok) {
-      setPanError(res.message);
+      setPanError(res);
       return;
     }
     setPanData(res.data);
@@ -69,7 +69,7 @@ export default function StepKyc() {
     const res = await loanService.sendCustomerAadhaarOtp({ aadhaar });
     setAadhaarBusy(false);
     if (!res.ok) {
-      setAadhaarError(res.message);
+      setAadhaarError(res);
       return;
     }
     setAadhaarLast4(res.data.last4);
@@ -150,7 +150,7 @@ export default function StepKyc() {
                     </button>
                   </div>
                 </div>
-                {panError && <Notice tone="error">{panError}</Notice>}
+                {panError && <LoanErrorState error={panError} onRetry={handleVerifyPan} onClear={() => setPanError('')} />}
               </>
             ) : (
               <VerifiedRows
@@ -194,7 +194,7 @@ export default function StepKyc() {
                         </button>
                       </div>
                     </div>
-                    {aadhaarError && <Notice tone="error">{aadhaarError}</Notice>}
+                    {aadhaarError && <LoanErrorState error={aadhaarError} onRetry={handleSendAadhaarOtp} onClear={() => setAadhaarError('')} />}
                   </>
                 ) : (
                   <div className="stack">

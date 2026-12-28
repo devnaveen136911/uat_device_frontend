@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Building2, FileSignature, Smartphone } from 'lucide-react';
 import AppBar from '../../components/AppBar.jsx';
 import Card from '../../components/Card.jsx';
-import Notice from '../../components/Notice.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
+import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as mandateService from '../../services/mandate.js';
 import { formatRs } from '../../utils/format.js';
@@ -30,6 +30,10 @@ export default function StepMandate() {
     setBusy(false);
 
     if (!res.ok) {
+      if (['SERVICE_BUSY', 'SESSION_EXPIRED', 'VENDOR_UNAVAILABLE'].includes(res.code)) {
+        setError(res);
+        return;
+      }
       await updateFile({
         mandateMethod: method,
         mandateStatus: 'FAILED',
@@ -106,7 +110,7 @@ export default function StepMandate() {
             </p>
           </Card>
 
-          {error && <Notice tone="error">{error}</Notice>}
+          {error && <LoanErrorState error={error} onRetry={handleProceed} onClear={() => setError('')} />}
 
           <button
             type="button"

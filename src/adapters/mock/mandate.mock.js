@@ -1,8 +1,10 @@
 import { mockDelay } from './delay.js';
-import { getScenarios } from './scenarios.js';
+import { checkTechnicalScenario, getScenarios } from './scenarios.js';
 
 export async function initiateMandate({ method }) {
   await mockDelay(600, 950);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (getScenarios().mandateFailed) {
     return { ok: false, code: 'MANDATE_FAILED', message: 'Bank mandate could not be completed. Try another method or retry.' };
   }
@@ -20,6 +22,8 @@ export async function initiateMandate({ method }) {
 
 export async function checkMandateStatus({ method }) {
   await mockDelay(600, 900);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
   if (getScenarios().mandateFailed) {
     return { ok: false, code: 'MANDATE_FAILED', message: 'Bank rejected the eNACH mandate. Please try UPI AutoPay or retry.' };
   }
