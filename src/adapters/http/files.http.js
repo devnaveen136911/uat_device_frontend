@@ -1,7 +1,10 @@
-import { stubNotImplemented } from './client.js';
-export const listFiles = stubNotImplemented('files.listFiles');
-export const getFile = stubNotImplemented('files.getFile');
-export const getDashboardSummary = stubNotImplemented('files.getDashboardSummary');
-export const listNotifications = stubNotImplemented('files.listNotifications');
-export const markAllNotificationsRead = stubNotImplemented('files.markAllNotificationsRead');
-export const markNotificationRead = stubNotImplemented('files.markNotificationRead');
+import { httpRequest } from './client.js';
+
+export const listFiles = (query) => httpRequest('/files', { method: 'GET', query });
+export const getFile = (fileNo) => httpRequest(`/files/${encodeURIComponent(fileNo)}`, { method: 'GET' });
+export const getDashboardSummary = () => httpRequest('/dashboard', { method: 'GET' });
+export const listNotifications = (query) => httpRequest('/notifications', { method: 'GET', query });
+export const markAllNotificationsRead = () =>
+  httpRequest('/notifications/read-all', { method: 'POST' });
+export const markNotificationRead = (id) =>
+  httpRequest(`/notifications/${encodeURIComponent(id)}/read`, { method: 'POST' });

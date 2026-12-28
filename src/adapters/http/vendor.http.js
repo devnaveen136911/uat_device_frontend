@@ -1,11 +1,90 @@
-import { stubNotImplemented } from './client.js';
-export const getRetailerProfile = stubNotImplemented('vendor.getRetailerProfile');
-export const getDraft = stubNotImplemented('vendor.getDraft');
-export const saveDraft = stubNotImplemented('vendor.saveDraft');
-export const resetDraft = stubNotImplemented('vendor.resetDraft');
-export const submitApplication = stubNotImplemented('vendor.submitApplication');
-export const getApplicationStatus = stubNotImplemented('vendor.getApplicationStatus');
-export const resubmitApplication = stubNotImplemented('vendor.resubmitApplication');
-export const activateAccount = stubNotImplemented('vendor.activateAccount');
-export const sendAgreementOtp = stubNotImplemented('vendor.sendAgreementOtp');
-export const signAgreement = stubNotImplemented('vendor.signAgreement');
+import { clearOnboardingToken, httpRequest, setAccessToken } from './client.js';
+
+const DRAFT_WHITELIST = new Set([
+  'step',
+  'consent',
+  'hasGst',
+  'bank',
+  'shop',
+  'noGst',
+  'agreementRead',
+]);
+
+function pickDraftWhitelist(patch = {}) {
+  const out = {};
+  for (const key of Object.keys(patch)) {
+    if (!DRAFT_WHITELIST.has(key)) continue;
+    if (key === 'noGst' && patch.noGst) {
+      out.noGst = {
+        ...(patch.noGst.shopName !== undefined ? { shopName: patch.noGst.shopName } : {}),
+        ...(patch.noGst.address !== undefined ? { address: patch.noGst.address } : {}),
+        ...(Array.isArray(patch.noGst.proofs)
+          ? { proofs: patch.noGst.proofs.map((p) => ({ type: p.type, ...(p.photoId ? { photoId: p.photoId } : {}) })) }
+          : {}),
+      };
+    } else if (key === 'bank' && patch.bank) {
+      if (patch.bank.holder !== undefined) out.bank = { holder: patch.bank.holder };
+    } else if (key === 'shop' && patch.shop) {
+      out.shop = {
+        ...(patch.shop.address !== undefined ? { address: patch.shop.address } : {}),
+        ...(patch.shop.brands !== undefined ? { brands: patch.shop.brands } : {}),
+        ...(patch.shop.manualAddress !== undefined ? { manualAddress: patch.shop.manualAddress } : {}),
+      };
+    } else {
+      out[key] = patch[key];
+    }
+  }
+  return out;
+}
+
+export const getRetailerProfile = () => httpRequest('/retailer/profile', { method: 'GET' });
+export const getDraft = () => httpRequest('/onboarding/draft', { method: 'GET', onboarding: true });
+export const saveDraft = (patch) =>
+  httpRequest('/onboarding/draft', {
+    method: 'PATCH',
+    onboarding: true,
+    body: pickDraftWhitelist(patch),
+  });
+export const resetDraft = () => httpRequest('/onboarding/draft', { method: 'DELETE', onboarding: true });
+export const submitApplication = (payload = { termsAccepted: true }) =>
+  httpRequest('/onboarding/submit', {
+    method: 'POST',
+    onboarding: true,
+    idempotent: true,
+    body: { termsAccepted: Boolean(payload?.termsAccepted ?? true) },
+  });
+export const getApplicationStatus = () =>
+  httpRequest('/onboarding/status', { method: 'GET', onboarding: true });
+export const resubmitApplication = ({ note } = {}) =>
+  httpRequest('/onboarding/resubmit', {
+    method: 'POST',
+    onboarding: true,
+    idempotent: true,
+    body: note ? { note } : {},
+  });
+export const activateAccount = ({ mpin, deviceId = 'pwa-web' }) =>
+  httpRequest('/onboarding/activate', {
+    method: 'POST',
+    onboarding: true,
+    idempotent: true,
+    body: { mpin, deviceId },
+  });
+export const sendAgreementOtp = () =>
+  httpRequest('/onboarding/agreement/esign', {
+    method: 'POST',
+    onboarding: true,
+    idempotent: true,
+  });
+export async function signAgreement({ esignSessionId, otp }) {
+  const res = await httpRequest('/onboarding/agreement/esign/verify', {
+    method: 'POST',
+    onboarding: true,
+    idempotent: true,
+    body: { esignSessionId, otp },
+  });
+  if (res.ok && res.data?.accessToken) {
+    setAccessToken(res.data.accessToken);
+    clearOnboardingToken();
+  }
+  return res;
+}

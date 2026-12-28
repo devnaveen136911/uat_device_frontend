@@ -25,6 +25,10 @@ export default function StepPayout() {
 
     let alive = true;
     const timer = setTimeout(async () => {
+      if (!loanService.isLoanMock) {
+        await reload();
+        return;
+      }
       const res = await loanService.completePayout(file.fileNo);
       if (!alive || !res.ok) return;
       setUtr(res.data.utr);

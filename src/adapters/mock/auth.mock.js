@@ -47,14 +47,23 @@ export async function loginWithMpin({ mpin }) {
   return { ok: true, data: { session, retailer: store.retailer } };
 }
 
-export async function sendOtp({ mobile }) {
+export async function sendOtp({ mobile, purpose = 'CUSTOMER_CONSENT' }) {
   await mockDelay(400, 700);
   const tech = checkTechnicalScenario();
   if (tech) return tech;
   if (!/^\d{10}$/.test(String(mobile || '').replace(/\D/g, ''))) {
     return { ok: false, code: 'MOBILE_INVALID', message: 'Enter a valid 10-digit mobile number.' };
   }
-  return { ok: true, data: { sent: true, demoOtp: DEMO_OTP, expiresInSec: 180 } };
+  return {
+    ok: true,
+    data: {
+      sent: true,
+      otpRef: `otp_demo_${purpose.toLowerCase()}_${Date.now()}`,
+      expiresInSec: 180,
+      channel: 'SMS',
+      demoOtp: DEMO_OTP,
+    },
+  };
 }
 
 export async function verifyOtp({ otp }) {
@@ -64,7 +73,13 @@ export async function verifyOtp({ otp }) {
   if (getScenarios().otpWrong || String(otp || '') !== DEMO_OTP) {
     return { ok: false, code: 'OTP_INVALID', message: 'Incorrect OTP. Demo OTP is 123456.' };
   }
-  return { ok: true, data: { verified: true } };
+  return {
+    ok: true,
+    data: {
+      verified: true,
+      verificationToken: `vt_demo_${Date.now()}`,
+    },
+  };
 }
 
 export async function logout() {

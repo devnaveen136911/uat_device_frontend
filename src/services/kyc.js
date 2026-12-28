@@ -1,8 +1,8 @@
-import { isMockMode } from '../config/env.js';
+import { isServiceMock } from '../config/env.js';
 import * as mockAdapter from '../adapters/mock/kyc.mock.js';
 import * as httpAdapter from '../adapters/http/kyc.http.js';
 
-const adapter = isMockMode ? mockAdapter : httpAdapter;
+const adapter = isServiceMock('kyc') ? mockAdapter : httpAdapter;
 
 export const verifyGstin = (...args) => adapter.verifyGstin(...args);
 export const verifyPan = (...args) => adapter.verifyPan(...args);
@@ -14,3 +14,4 @@ export const verifyBankAccount = (...args) => adapter.verifyBankAccount(...args)
 export const sendEmailCode = (...args) => adapter.sendEmailCode(...args);
 export const verifyEmailCode = (...args) => adapter.verifyEmailCode(...args);
 export const reverseGeocode = (...args) => adapter.reverseGeocode(...args);
+export const uploadPhoto = (...args) => adapter.uploadPhoto(...args);

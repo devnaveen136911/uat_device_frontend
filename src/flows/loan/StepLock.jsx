@@ -53,7 +53,7 @@ export default function StepLock() {
     setStage(2);
     await new Promise((r) => setTimeout(r, 2400));
 
-    const res = await lockService.checkLockStatus();
+    const res = await lockService.checkLockStatus({ fileNo: file.fileNo });
     setBusy(false);
 
     if (!res.ok) {

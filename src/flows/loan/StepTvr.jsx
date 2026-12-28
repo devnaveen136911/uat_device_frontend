@@ -17,6 +17,15 @@ export default function StepTvr() {
   const runCheck = () => {
     setState('calling');
     const timer = setTimeout(async () => {
+      if (!loanService.isLoanMock) {
+        const res = await loanService.getTvrStatus(file.fileNo);
+        if (res.ok && res.data?.status === 'APPROVED') {
+          setState('approved');
+          return;
+        }
+        setState('failed');
+        return;
+      }
       if (loanService.isTvrFailSimulated()) {
         setState('failed');
         await updateFile({

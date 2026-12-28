@@ -8,6 +8,7 @@ import Notice from '../../components/Notice.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
+import * as loanService from '../../services/loan.js';
 import { onlyDigits } from '../../utils/validators.js';
 
 const INCOME_BANDS = ['Below 15k', '15k-25k', '25k-40k', 'Above 40k'];
@@ -26,10 +27,19 @@ export default function StepSelfieProfile() {
   const [residence, setResidence] = useState(file.residence || 'Owned');
   const [error, setError] = useState('');
 
-  const handleCapture = (photo) => {
+  const handleCapture = async (photo) => {
     setCameraOpen(false);
-    setSelfie(photo);
     setError('');
+    const uploaded = await loanService.uploadPhoto(file.fileNo, 'selfie', photo);
+    if (!uploaded.ok) {
+      setError(uploaded.message || 'Could not upload selfie. Please try again.');
+      return;
+    }
+    setSelfie({
+      ...photo,
+      photoId: uploaded.data?.photoId,
+      url: uploaded.data?.url || photo.url,
+    });
   };
 
   const handleNext = async () => {
@@ -38,7 +48,12 @@ export default function StepSelfieProfile() {
       return;
     }
     await updateFile({
-      selfie: { capturedLive: true, capturedAt: selfie.capturedAt, url: selfie.url },
+      selfie: {
+        capturedLive: true,
+        capturedAt: selfie.capturedAt,
+        photoId: selfie.photoId,
+        url: selfie.url,
+      },
       monthlyIncome,
       existingEmi: Number(existingEmi || 0),
       employment,

@@ -14,10 +14,12 @@ export default function StepCreditConsent() {
   const { file, updateFile } = useLoan();
   const [consent, setConsent] = useState(Boolean(file.creditConsentAt));
   const [otpOpen, setOtpOpen] = useState(false);
+  const [otpRef, setOtpRef] = useState('');
 
-  const handleVerified = async () => {
+  const handleVerified = async (data) => {
     await updateFile({
       creditConsentAt: new Date().toISOString(),
+      creditConsentToken: data?.verificationToken,
       currentStep: Math.max(Number(file.currentStep || 1), 3),
     });
     navigate(`/loan/${file.fileNo}/credit-check`, { replace: true });
@@ -78,7 +80,11 @@ export default function StepCreditConsent() {
                 type="button"
                 className="btn-primary"
                 disabled={!consent}
-                onClick={() => setOtpOpen(true)}
+                onClick={async () => {
+                  const r = await authService.sendOtp({ mobile: file.mobileMasked, purpose: 'CUSTOMER_CONSENT' });
+                  if (r.ok && r.data?.otpRef) setOtpRef(r.data.otpRef);
+                  setOtpOpen(true);
+                }}
               >
                 Send consent OTP
               </button>
@@ -91,8 +97,12 @@ export default function StepCreditConsent() {
                 sentTo={file.mobileMasked}
                 idPrefix="credit-otp"
                 verifyLabel="Verify & check credit"
-                onVerify={(otp) => authService.verifyOtp({ otp })}
-                onResend={() => Promise.resolve({ ok: true })}
+                onVerify={(otp) => authService.verifyOtp({ otpRef, otp, purpose: 'CUSTOMER_CONSENT' })}
+                onResend={async () => {
+                  const r = await authService.sendOtp({ mobile: file.mobileMasked, purpose: 'CUSTOMER_CONSENT' });
+                  if (r.ok && r.data?.otpRef) setOtpRef(r.data.otpRef);
+                  return r;
+                }}
                 onVerified={handleVerified}
               />
             </Card>

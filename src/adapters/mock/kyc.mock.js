@@ -93,3 +93,14 @@ export async function reverseGeocode({ lat, lng }) {
   await mockDelay(300, 600);
   return { ok: true, data: { address: `Near Demo Market, Ahmedabad, Gujarat (${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)})` } };
 }
+
+export async function uploadPhoto(kind, photo) {
+  await mockDelay(120, 260);
+  return {
+    ok: true,
+    data: {
+      photoId: `mock_${kind || 'photo'}_${Date.now()}`,
+      url: photo?.url || '',
+    },
+  };
+}

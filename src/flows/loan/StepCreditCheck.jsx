@@ -46,8 +46,10 @@ export default function StepCreditCheck() {
 
     creditService
       .pullCreditScore({
+        fileNo: file.fileNo,
         monthlyIncome: file.monthlyIncome,
         existingEmi: file.existingEmi,
+        consentOtpToken: file.creditConsentToken,
       })
       .then(async (res) => {
         if (!alive) return;

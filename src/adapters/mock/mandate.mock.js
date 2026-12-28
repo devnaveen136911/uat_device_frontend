@@ -12,6 +12,7 @@ export async function initiateMandate({ method }) {
   return {
     ok: true,
     data: {
+      mandateId: `MND-${Date.now().toString().slice(-6)}`,
       method: method || 'UPI_AUTOPAY',
       status: method === 'ENACH' ? 'PENDING' : 'ACTIVE',
       umrn,

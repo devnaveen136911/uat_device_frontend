@@ -26,7 +26,7 @@ export default function StepMandate() {
   const handleProceed = async () => {
     setError('');
     setBusy(true);
-    const res = await mandateService.initiateMandate({ method });
+    const res = await mandateService.initiateMandate({ fileNo: file.fileNo, method });
     setBusy(false);
 
     if (!res.ok) {
@@ -45,6 +45,7 @@ export default function StepMandate() {
 
     if (method === 'ENACH') {
       await updateFile({
+        mandateId: res.data.mandateId || '',
         mandateMethod: method,
         mandateStatus: 'PENDING',
         mandateError: '',
@@ -54,6 +55,7 @@ export default function StepMandate() {
     }
 
     await updateFile({
+      mandateId: res.data.mandateId || '',
       mandateMethod: method,
       mandateStatus: 'ACTIVE',
       mandateUmrn: res.data.umrn,

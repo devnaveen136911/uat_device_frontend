@@ -22,6 +22,7 @@ export default function StepNewMobile() {
   const [mobile, setMobile] = useState('');
   const [consent, setConsent] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+  const [otpRef, setOtpRef] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -36,25 +37,27 @@ export default function StepNewMobile() {
       return;
     }
     setBusy(true);
-    const res = await authService.sendOtp({ mobile });
+    const res = await authService.sendOtp({ mobile, purpose: 'CUSTOMER_CONSENT' });
     setBusy(false);
     if (!res.ok) {
       setError(res);
       return;
     }
+    setOtpRef(res.data?.otpRef || '');
     setOtpSent(true);
   };
 
-  const handleVerified = async () => {
+  const handleVerified = async (data) => {
     setBusy(true);
     const created = await loanService.createLoanFile({
       mobile,
       customerName: name.trim() || 'Ravi Kumar Verma',
       productId: preselectedProduct,
+      verificationToken: data?.verificationToken,
     });
     setBusy(false);
     if (!created.ok) {
-      setError(created.message);
+      setError(created);
       return;
     }
     navigate(`/loan/${created.data.fileNo}/kyc`, { replace: true });
@@ -157,8 +160,12 @@ export default function StepNewMobile() {
                 sentTo={`+91 ${mobile}`}
                 idPrefix="loan-mob-otp"
                 verifyLabel="Verify & create file"
-                onVerify={(otp) => authService.verifyOtp({ otp })}
-                onResend={() => authService.sendOtp({ mobile })}
+                onVerify={(otp) => authService.verifyOtp({ otpRef, otp, purpose: 'CUSTOMER_CONSENT' })}
+                onResend={async () => {
+                  const r = await authService.sendOtp({ mobile, purpose: 'CUSTOMER_CONSENT' });
+                  if (r.ok && r.data?.otpRef) setOtpRef(r.data.otpRef);
+                  return r;
+                }}
                 onVerified={handleVerified}
               />
               <button

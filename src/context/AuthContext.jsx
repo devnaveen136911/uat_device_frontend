@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import * as authService from '../services/auth.js';
 import * as vendorService from '../services/vendor.js';
+import { clearAccessToken, setAccessToken } from '../adapters/http/client.js';
 
 const AuthContext = createContext(null);
 
@@ -30,6 +31,7 @@ export function AuthProvider({ children }) {
   const login = async ({ identifier, password }) => {
     const res = await authService.loginWithPassword({ identifier, password });
     if (res.ok) {
+      if (res.data.accessToken) setAccessToken(res.data.accessToken);
       setSession(res.data.session);
       setRetailer(res.data.retailer);
     }
@@ -39,6 +41,7 @@ export function AuthProvider({ children }) {
   const loginMpin = async ({ mpin }) => {
     const res = await authService.loginWithMpin({ mpin });
     if (res.ok) {
+      if (res.data.accessToken) setAccessToken(res.data.accessToken);
       setSession(res.data.session);
       setRetailer(res.data.retailer);
     }
@@ -46,13 +49,15 @@ export function AuthProvider({ children }) {
   };
 
   // Used after onboarding e-sign: the new retailer is logged in directly.
-  const adoptSession = (nextSession, nextRetailer) => {
+  const adoptSession = (nextSession, nextRetailer, token) => {
+    if (token) setAccessToken(token);
     setSession(nextSession);
     if (nextRetailer) setRetailer(nextRetailer);
   };
 
   const logout = async () => {
     await authService.logout();
+    clearAccessToken();
     setSession(null);
   };
 

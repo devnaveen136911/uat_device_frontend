@@ -52,7 +52,12 @@ export default function StepImei() {
     }
 
     setBusy(true);
-    const res = await loanService.verifyImei({ imei1, imei2: imei2 || undefined });
+    const res = await loanService.verifyImei({
+      fileNo: file.fileNo,
+      imei1,
+      imei2: imei2 || undefined,
+      scanned,
+    });
     setBusy(false);
 
     if (!res.ok) {

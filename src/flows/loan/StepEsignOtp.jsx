@@ -14,6 +14,7 @@ export default function StepEsignOtp() {
   const { file, updateFile } = useLoan();
   const [consent, setConsent] = useState(false);
   const [otpOpen, setOtpOpen] = useState(false);
+  const [esignSessionId, setEsignSessionId] = useState('');
   const [busy, setBusy] = useState(false);
 
   const [error, setError] = useState(null);
@@ -27,6 +28,7 @@ export default function StepEsignOtp() {
       setError(res);
       return;
     }
+    setEsignSessionId(res.data?.esignSessionId || res.data?.sessionId || '');
     setOtpOpen(true);
   };
 
@@ -101,8 +103,14 @@ export default function StepEsignOtp() {
                 sentTo={`Aadhaar XXXX XXXX ${file.aadhaarLast4 || '7890'}`}
                 idPrefix="esign-otp"
                 verifyLabel="Verify & sign all 3 docs"
-                onVerify={(otp) => esignService.verifyEsignOtp({ otp })}
-                onResend={() => esignService.startEsign({ fileNo: file.fileNo })}
+                onVerify={(otp) => esignService.verifyEsignOtp({ fileNo: file.fileNo, esignSessionId, otp })}
+                onResend={async () => {
+                  const r = await esignService.startEsign({ fileNo: file.fileNo });
+                  if (r.ok && (r.data?.esignSessionId || r.data?.sessionId)) {
+                    setEsignSessionId(r.data.esignSessionId || r.data.sessionId);
+                  }
+                  return r;
+                }}
                 onVerified={handleVerified}
               />
             </Card>

@@ -1,8 +1,8 @@
-import { isMockMode } from '../config/env.js';
+import { isServiceMock } from '../config/env.js';
 import * as mockAdapter from '../adapters/mock/files.mock.js';
 import * as httpAdapter from '../adapters/http/files.http.js';
 
-const adapter = isMockMode ? mockAdapter : httpAdapter;
+const adapter = isServiceMock('files') ? mockAdapter : httpAdapter;
 
 export const listFiles = (...args) => adapter.listFiles(...args);
 export const getFile = (...args) => adapter.getFile(...args);

@@ -5,7 +5,8 @@ export async function startEsign({ fileNo }) {
   await mockDelay(400, 700);
   const tech = checkTechnicalScenario();
   if (tech) return tech;
-  return { ok: true, data: { sessionId: `ESIGN-${fileNo || 'DEMO'}`, status: 'OTP_SENT' } };
+  const id = `ESIGN-${fileNo || 'DEMO'}`;
+  return { ok: true, data: { sessionId: id, esignSessionId: id, status: 'OTP_SENT' } };
 }
 
 export async function verifyEsignOtp({ otp }) {
@@ -23,4 +24,14 @@ export async function verifyEsignOtp({ otp }) {
       refId: `DIGIO-DEMO-${Math.floor(100000 + Math.random() * 899999)}`,
     },
   };
+}
+
+export async function esignStatus({ esignSessionId } = {}) {
+  await mockDelay(200, 350);
+  return { ok: true, data: { esignSessionId, status: 'SIGNED' } };
+}
+
+export async function getDocuments() {
+  await mockDelay(150, 250);
+  return { ok: true, data: [] };
 }

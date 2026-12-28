@@ -24,6 +24,7 @@ export default function StepKyc() {
 
   const [aadhaar, setAadhaar] = useState('');
   const [aadhaarSent, setAadhaarSent] = useState(false);
+  const [kycSessionId, setKycSessionId] = useState('');
   const [aadhaarLast4, setAadhaarLast4] = useState(file.aadhaarLast4 || '');
   const [aadhaarData, setAadhaarData] = useState(
     file.aadhaarVerified
@@ -45,7 +46,7 @@ export default function StepKyc() {
       return;
     }
     setPanBusy(true);
-    const res = await loanService.verifyCustomerPan({ pan: clean });
+    const res = await loanService.verifyCustomerPan({ fileNo: file.fileNo, pan: clean });
     setPanBusy(false);
     if (!res.ok) {
       setPanError(res);
@@ -66,12 +67,13 @@ export default function StepKyc() {
       return;
     }
     setAadhaarBusy(true);
-    const res = await loanService.sendCustomerAadhaarOtp({ aadhaar });
+    const res = await loanService.sendCustomerAadhaarOtp({ fileNo: file.fileNo, aadhaar });
     setAadhaarBusy(false);
     if (!res.ok) {
       setAadhaarError(res);
       return;
     }
+    setKycSessionId(res.data.kycSessionId || '');
     setAadhaarLast4(res.data.last4);
     setAadhaarSent(true);
   };
@@ -202,8 +204,12 @@ export default function StepKyc() {
                       sentTo={`Aadhaar XXXX XXXX ${aadhaarLast4}`}
                       idPrefix="cust-aadhaar-otp"
                       verifyLabel="Verify Aadhaar"
-                      onVerify={(otp) => loanService.verifyCustomerAadhaarOtp({ otp })}
-                      onResend={() => loanService.sendCustomerAadhaarOtp({ aadhaar })}
+                      onVerify={(otp) => loanService.verifyCustomerAadhaarOtp({ fileNo: file.fileNo, kycSessionId, otp })}
+                      onResend={async () => {
+                        const r = await loanService.sendCustomerAadhaarOtp({ fileNo: file.fileNo, aadhaar });
+                        if (r.ok && r.data?.kycSessionId) setKycSessionId(r.data.kycSessionId);
+                        return r;
+                      }}
                       onVerified={handleAadhaarVerified}
                     />
                     <button

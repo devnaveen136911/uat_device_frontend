@@ -6,11 +6,12 @@ import Notice from '../../components/Notice.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
+import * as loanService from '../../services/loan.js';
 import { formatRs } from '../../utils/format.js';
 
 export default function StepCharges() {
   const navigate = useNavigate();
-  const { file, updateFile } = useLoan();
+  const { file, updateFile, reload } = useLoan();
   const [collected, setCollected] = useState(Boolean(file.chargesConfirmed));
 
   const down = Number(file.downPayment || 0);
@@ -20,14 +21,20 @@ export default function StepCharges() {
 
   const handleSubmit = async () => {
     if (!collected) return;
-    await updateFile({
-      chargesConfirmed: true,
-      submittedAt: new Date().toISOString(),
-      currentStep: Math.max(Number(file.currentStep || 1), 13),
-      status: 'process',
-      statusLabel: 'Submitted',
-      nextAction: 'Waiting for TVR call',
-    });
+    if (loanService.isLoanMock) {
+      await updateFile({
+        chargesConfirmed: true,
+        submittedAt: new Date().toISOString(),
+        currentStep: Math.max(Number(file.currentStep || 1), 13),
+        status: 'process',
+        statusLabel: 'Submitted',
+        nextAction: 'Waiting for TVR call',
+      });
+    } else {
+      const res = await loanService.submitFile(file.fileNo, { chargesConfirmed: true });
+      if (!res.ok) return;
+      await reload();
+    }
     navigate(`/loan/${file.fileNo}/submitted`, { replace: true });
   };
 

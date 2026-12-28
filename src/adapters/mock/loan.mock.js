@@ -94,7 +94,16 @@ export async function sendCustomerAadhaarOtp({ aadhaar }) {
   if (!/^[2-9]\d{11}$/.test(String(aadhaar || ''))) {
     return { ok: false, code: 'AADHAAR_INVALID', message: 'Enter a valid 12-digit Aadhaar number.' };
   }
-  return { ok: true, data: { sent: true, last4: String(aadhaar).slice(-4), demoOtp: '123456', backupUsed: isVendorSlow() } };
+  return {
+    ok: true,
+    data: {
+      sent: true,
+      last4: String(aadhaar).slice(-4),
+      kycSessionId: `kyc_demo_${Date.now()}`,
+      demoOtp: '123456',
+      backupUsed: isVendorSlow(),
+    },
+  };
 }
 
 export async function verifyCustomerAadhaarOtp({ otp }) {
@@ -196,4 +205,34 @@ export async function cancelLoanFile(fileNo, reason) {
   });
   if (!updated) return { ok: false, code: 'FILE_NOT_FOUND', message: 'Customer file not found.' };
   return { ok: true, data: updated };
+}
+
+export async function uploadPhoto(fileNo, kind, photo) {
+  await mockDelay(120, 260);
+  return {
+    ok: true,
+    data: {
+      photoId: `mock_${fileNo}_${kind}_${Date.now()}`,
+      url: photo?.url || '',
+    },
+  };
+}
+
+export async function submitFile(fileNo, { chargesConfirmed = true } = {}) {
+  return saveLoanStep(fileNo, {
+    chargesConfirmed: Boolean(chargesConfirmed),
+    submittedAt: new Date().toISOString(),
+    currentStep: 14,
+    status: 'process',
+    statusLabel: 'TVR in progress',
+    nextAction: 'Verification call active',
+  });
+}
+
+export async function getTvrStatus(fileNo) {
+  await mockDelay(250, 450);
+  if (getScenarios().tvrFailed) {
+    return { ok: true, data: { fileNo, status: 'FAILED', reason: 'Customer did not answer.' } };
+  }
+  return { ok: true, data: { fileNo, status: 'APPROVED', at: new Date().toISOString() } };
 }

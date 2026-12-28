@@ -20,7 +20,11 @@ export default function StepMandateWait() {
     }, 1000);
 
     const timer = setTimeout(async () => {
-      const res = await mandateService.checkMandateStatus({ method: 'ENACH' });
+      const res = await mandateService.checkMandateStatus({
+        fileNo: file.fileNo,
+        mandateId: file.mandateId || 'pending',
+        method: 'ENACH',
+      });
       if (!alive) return;
       if (!res.ok) {
         await updateFile({ mandateStatus: 'FAILED', mandateError: res.message });

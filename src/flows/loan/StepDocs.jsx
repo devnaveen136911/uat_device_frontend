@@ -7,6 +7,7 @@ import PhotoTile from '../../components/PhotoTile.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
+import * as loanService from '../../services/loan.js';
 
 export default function StepDocs() {
   const navigate = useNavigate();
@@ -18,6 +19,16 @@ export default function StepDocs() {
   const [phoneBack, setPhoneBack] = useState(saved.phoneBack || null);
   const [boxPhoto, setBoxPhoto] = useState(saved.boxPhoto || null);
   const [error, setError] = useState('');
+
+  const upload = async (kind, photo, setter) => {
+    setError('');
+    const res = await loanService.uploadPhoto(file.fileNo, kind, photo);
+    if (!res.ok) {
+      setError(res.message || 'Photo upload failed. Please try again.');
+      return;
+    }
+    setter({ ...photo, photoId: res.data?.photoId, url: res.data?.url || photo.url });
+  };
 
   const canContinue = Boolean(invoice && phoneFront && phoneBack);
 
@@ -58,28 +69,28 @@ export default function StepDocs() {
                 label="GST invoice *"
                 hint="Clear full bill"
                 value={invoice}
-                onChange={(v) => { setInvoice(v); setError(''); }}
+                onChange={(v) => upload('invoice', v, setInvoice)}
                 facing="environment"
               />
               <PhotoTile
                 label="Phone front *"
                 hint="Lock screen on"
                 value={phoneFront}
-                onChange={(v) => { setPhoneFront(v); setError(''); }}
+                onChange={(v) => upload('customer_with_phone', v, setPhoneFront)}
                 facing="environment"
               />
               <PhotoTile
                 label="Phone back / IMEI *"
                 hint="Sticker visible"
                 value={phoneBack}
-                onChange={(v) => { setPhoneBack(v); setError(''); }}
+                onChange={(v) => upload('other', v, setPhoneBack)}
                 facing="environment"
               />
               <PhotoTile
                 label="Phone box"
                 hint="Optional"
                 value={boxPhoto}
-                onChange={setBoxPhoto}
+                onChange={(v) => upload('box', v, setBoxPhoto)}
                 facing="environment"
               />
             </div>
