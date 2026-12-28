@@ -68,3 +68,11 @@ export async function logout() {
   updateStore((s) => ({ ...s, session: null }));
   return { ok: true, data: { loggedOut: true } };
 }
+
+export async function resetPassword({ mobile, password }) {
+  await mockDelay(500, 800);
+  if (String(password || '').length < 8) {
+    return { ok: false, code: 'PASSWORD_WEAK', message: 'Password must be at least 8 characters.' };
+  }
+  return { ok: true, data: { reset: true, mobileMasked: `XXXXXX${String(mobile).slice(-4)}` } };
+}

@@ -9,3 +9,4 @@ export const getFile = (...args) => adapter.getFile(...args);
 export const getDashboardSummary = (...args) => adapter.getDashboardSummary(...args);
 export const listNotifications = (...args) => adapter.listNotifications(...args);
 export const markAllNotificationsRead = (...args) => adapter.markAllNotificationsRead(...args);
+export const markNotificationRead = (...args) => adapter.markNotificationRead(...args);

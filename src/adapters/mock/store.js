@@ -1,4 +1,7 @@
 import { createSeedData } from './seed.js';
+import { applySeedV2 } from './seedV2.js';
+
+const fresh = () => applySeedV2(createSeedData());
 
 const STORAGE_KEY = 'ndp_demo_v1';
 
@@ -26,7 +29,8 @@ function writeToStorage(data) {
 
 export function getStore() {
   if (!memoryStore) {
-    memoryStore = readFromStorage() || createSeedData();
+    const saved = readFromStorage();
+    memoryStore = saved ? applySeedV2(saved) : fresh();
     writeToStorage(memoryStore);
   }
   return memoryStore;
@@ -41,7 +45,7 @@ export function updateStore(updater) {
 }
 
 export function resetDemoData() {
-  memoryStore = createSeedData();
+  memoryStore = fresh();
   writeToStorage(memoryStore);
   return memoryStore;
 }

@@ -1,0 +1,133 @@
+.ob-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink-secondary);
+  padding: 40px;
+}
+
+.consent-box {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.proof-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.proof-row .photo-tile {
+  aspect-ratio: auto;
+  min-height: 84px;
+}
+
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.check-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.selfie-box {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.selfie-box .photo-tile {
+  width: 112px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.selfie-tips {
+  font-size: 12px;
+  color: var(--color-ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.loc-card {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.loc-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.loc-card__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-ink-secondary);
+}
+
+.loc-card__text b {
+  display: block;
+  color: var(--color-ink);
+  font-size: 14px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  font-size: 14px;
+}
+
+.kv span:nth-child(odd) {
+  color: var(--color-ink-secondary);
+}
+
+.kv span:nth-child(even) {
+  font-weight: 600;
+  text-align: right;
+}
+
+.mpin-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 260px;
+}
+
+/* GPS accuracy colour (step 6) */
+.acc {
+  font-weight: 600;
+}
+
+.acc--good {
+  color: var(--color-green, #1e8e5a);
+}
+
+.acc--ok {
+  color: #b26a00;
+}
+
+.acc--bad {
+  color: var(--color-primary, #d7261e);
+}

@@ -140,7 +140,7 @@ export default function Login() {
         <button
           type="button"
           className="btn-ghost login-register-btn"
-          onClick={() => navigate('/register/1')}
+          onClick={() => navigate('/register')}
         >
           <span>Register your shop</span>
           <ArrowRight size={18} />
@@ -148,6 +148,9 @@ export default function Login() {
       </main>
 
       <footer className="login-footer">
+        {isMockMode && (
+          <Link to="/demo/system" className="login-link">Demo: system screens</Link>
+        )}
         <span>{APP_VERSION}</span>
         <span>Namra Finance Ltd</span>
       </footer>

@@ -61,6 +61,18 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* Hide scrollbars everywhere (scrolling still works with touch, wheel and keyboard) */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* Desktop phone-frame backdrop */
 .desktop-stage {
   min-height: 100dvh;

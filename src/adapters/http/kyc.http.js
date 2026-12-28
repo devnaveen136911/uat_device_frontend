@@ -1,4 +1,11 @@
 import { stubNotImplemented } from './client.js';
 export const verifyGstin = stubNotImplemented('kyc.verifyGstin');
 export const verifyPan = stubNotImplemented('kyc.verifyPan');
+export const sendAadhaarOtp = stubNotImplemented('kyc.sendAadhaarOtp');
 export const verifyAadhaarOtp = stubNotImplemented('kyc.verifyAadhaarOtp');
+export const matchSelfie = stubNotImplemented('kyc.matchSelfie');
+export const lookupIfsc = stubNotImplemented('kyc.lookupIfsc');
+export const verifyBankAccount = stubNotImplemented('kyc.verifyBankAccount');
+export const sendEmailCode = stubNotImplemented('kyc.sendEmailCode');
+export const verifyEmailCode = stubNotImplemented('kyc.verifyEmailCode');
+export const reverseGeocode = stubNotImplemented('kyc.reverseGeocode');

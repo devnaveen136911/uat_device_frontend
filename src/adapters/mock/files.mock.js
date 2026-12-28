@@ -52,3 +52,12 @@ export async function markAllNotificationsRead() {
   }));
   return { ok: true, data: next.notifications };
 }
+
+export async function markNotificationRead(id) {
+  await mockDelay(50, 120);
+  const next = updateStore((s) => ({
+    ...s,
+    notifications: s.notifications.map((n) => (n.id === id ? { ...n, read: true } : n)),
+  }));
+  return { ok: true, data: next.notifications };
+}

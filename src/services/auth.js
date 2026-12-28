@@ -11,3 +11,4 @@ export const loginWithMpin = (...args) => adapter.loginWithMpin(...args);
 export const sendOtp = (...args) => adapter.sendOtp(...args);
 export const verifyOtp = (...args) => adapter.verifyOtp(...args);
 export const logout = (...args) => adapter.logout(...args);
+export const resetPassword = (...args) => adapter.resetPassword(...args);

@@ -6,4 +6,11 @@ const adapter = isMockMode ? mockAdapter : httpAdapter;
 
 export const verifyGstin = (...args) => adapter.verifyGstin(...args);
 export const verifyPan = (...args) => adapter.verifyPan(...args);
+export const sendAadhaarOtp = (...args) => adapter.sendAadhaarOtp(...args);
 export const verifyAadhaarOtp = (...args) => adapter.verifyAadhaarOtp(...args);
+export const matchSelfie = (...args) => adapter.matchSelfie(...args);
+export const lookupIfsc = (...args) => adapter.lookupIfsc(...args);
+export const verifyBankAccount = (...args) => adapter.verifyBankAccount(...args);
+export const sendEmailCode = (...args) => adapter.sendEmailCode(...args);
+export const verifyEmailCode = (...args) => adapter.verifyEmailCode(...args);
+export const reverseGeocode = (...args) => adapter.reverseGeocode(...args);

@@ -1,0 +1,185 @@
+/* Live camera sheet (components/LiveCamera.jsx) */
+.cam-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: #000;
+  display: flex;
+  justify-content: center;
+}
+
+.cam-inner {
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+}
+
+.cam-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px;
+}
+
+.cam-title {
+  font-family: var(--font-headline, inherit);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.cam-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cam-view {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #111;
+}
+
+.cam-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cam-video.is-mirror {
+  transform: scaleX(-1);
+}
+
+.cam-guide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.45);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+}
+
+.cam-guide--circle {
+  width: 64%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50%;
+}
+
+.cam-guide--rect {
+  width: 86%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+}
+
+.cam-msg,
+.cam-prompt {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.cam-msg {
+  top: 50%;
+}
+
+.cam-prompt {
+  bottom: 18px;
+  background: var(--color-primary, #d7261e);
+}
+
+.cam-error {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  background: #1a1c1d;
+}
+
+.cam-error h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.cam-error p {
+  color: #cfcfd1;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.cam-error__icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(215, 38, 30, 0.2);
+  color: #ff8a80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cam-error .btn-primary,
+.cam-error .btn-outline {
+  width: 100%;
+}
+
+.cam-error__close {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.cam-bottom {
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cam-note {
+  font-size: 12px;
+  color: #cfcfd1;
+  text-align: center;
+}
+
+.cam-shutter {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: var(--color-primary, #d7261e);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cam-shutter:disabled {
+  opacity: 0.45;
+}

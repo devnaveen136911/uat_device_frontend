@@ -45,6 +45,12 @@ export function AuthProvider({ children }) {
     return res;
   };
 
+  // Used after onboarding e-sign: the new retailer is logged in directly.
+  const adoptSession = (nextSession, nextRetailer) => {
+    setSession(nextSession);
+    if (nextRetailer) setRetailer(nextRetailer);
+  };
+
   const logout = async () => {
     await authService.logout();
     setSession(null);
@@ -59,6 +65,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(session?.authenticated),
         login,
         loginMpin,
+        adoptSession,
         logout,
       }}
     >

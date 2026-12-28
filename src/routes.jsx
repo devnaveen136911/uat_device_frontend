@@ -3,6 +3,23 @@ import Splash from './flows/system/Splash.jsx';
 import Login from './flows/system/Login.jsx';
 import ComingSoon from './flows/system/ComingSoon.jsx';
 import Home from './flows/workspace/Home.jsx';
+import FilesList from './flows/workspace/FilesList.jsx';
+import FileDetail from './flows/workspace/FileDetail.jsx';
+import Products from './flows/workspace/Products.jsx';
+import ProductDetail from './flows/workspace/ProductDetail.jsx';
+import Notifications from './flows/workspace/Notifications.jsx';
+import Menu from './flows/workspace/Menu.jsx';
+import ShopProfile from './flows/workspace/ShopProfile.jsx';
+import Videos from './flows/workspace/Videos.jsx';
+import SupportList from './flows/workspace/SupportList.jsx';
+import SupportNew from './flows/workspace/SupportNew.jsx';
+import SupportDone from './flows/workspace/SupportDone.jsx';
+import TicketDetail from './flows/workspace/TicketDetail.jsx';
+import RegisterFlow from './flows/onboarding/RegisterFlow.jsx';
+import ForgotPassword from './flows/system/ForgotPassword.jsx';
+import SystemState from './flows/system/SystemState.jsx';
+import DemoScreens from './flows/system/DemoScreens.jsx';
+import { isMockMode } from './config/env.js';
 
 export default function AppRoutes() {
   return (
@@ -10,37 +27,30 @@ export default function AppRoutes() {
       {/* Flow 0: Phase 1 */}
       <Route path="/" element={<Splash />} />
       <Route path="/login" element={<Login />} />
-      <Route
-        path="/forgot-password"
-        element={<ComingSoon title="Reset password" phase="Phase 2" showBottomNav={false} backTo="/login" />}
-      />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/maintenance" element={<SystemState kind="maintenance" />} />
+      <Route path="/update" element={<SystemState kind="update" />} />
+      <Route path="/busy" element={<SystemState kind="busy" />} />
+      <Route path="/offline" element={<SystemState kind="offline" />} />
+      {isMockMode && <Route path="/demo/system" element={<DemoScreens />} />}
 
-      {/* Flow 1 & 2: Retailer onboarding (Phase 2) */}
-      <Route
-        path="/register/*"
-        element={
-          <ComingSoon
-            title="Shop registration"
-            phase="Phase 2"
-            description="GST and No-GST retailer onboarding with OTP, KYC, bank penny-drop, shop photos and e-Sign arrives in Phase 2."
-            showBottomNav={false}
-            backTo="/login"
-          />
-        }
-      />
+      {/* Flow 1 & 2: Retailer onboarding, with GST and without GST (Phase 2) */}
+      <Route path="/register/*" element={<RegisterFlow />} />
 
-      {/* Flow 3: Workspace */}
+      {/* Flow 3: Workspace (Phase 3) */}
       <Route path="/home" element={<Home />} />
-      <Route path="/files" element={<ComingSoon title="Customer files" phase="Phase 3" />} />
-      <Route path="/files/:fileNo" element={<ComingSoon title="File details" phase="Phase 3" backTo="/files" />} />
-      <Route path="/products" element={<ComingSoon title="Products" phase="Phase 3" />} />
-      <Route path="/products/:id" element={<ComingSoon title="Product details" phase="Phase 3" backTo="/products" />} />
-      <Route path="/notifications" element={<ComingSoon title="Notifications" phase="Phase 3" />} />
-      <Route path="/menu" element={<ComingSoon title="Menu" phase="Phase 3" />} />
-      <Route path="/videos" element={<ComingSoon title="Video guides" phase="Phase 3" />} />
-      <Route path="/support" element={<ComingSoon title="Support tickets" phase="Phase 3" />} />
-      <Route path="/support/new" element={<ComingSoon title="Raise ticket" phase="Phase 3" />} />
-      <Route path="/support/:id" element={<ComingSoon title="Ticket detail" phase="Phase 3" backTo="/support" />} />
+      <Route path="/files" element={<FilesList />} />
+      <Route path="/files/:fileNo" element={<FileDetail />} />
+      <Route path="/products" element={<Products />} />
+      <Route path="/products/:id" element={<ProductDetail />} />
+      <Route path="/notifications" element={<Notifications />} />
+      <Route path="/menu" element={<Menu />} />
+      <Route path="/menu/profile" element={<ShopProfile />} />
+      <Route path="/videos" element={<Videos />} />
+      <Route path="/support" element={<SupportList />} />
+      <Route path="/support/new" element={<SupportNew />} />
+      <Route path="/support/new/done" element={<SupportDone />} />
+      <Route path="/support/:id" element={<TicketDetail />} />
 
       {/* Flow 4: Customer loan 15 steps (Phases 4-5) */}
       <Route

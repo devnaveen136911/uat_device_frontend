@@ -1,3 +1,11 @@
 import { stubNotImplemented } from './client.js';
 export const getRetailerProfile = stubNotImplemented('vendor.getRetailerProfile');
+export const getDraft = stubNotImplemented('vendor.getDraft');
+export const saveDraft = stubNotImplemented('vendor.saveDraft');
+export const resetDraft = stubNotImplemented('vendor.resetDraft');
 export const submitApplication = stubNotImplemented('vendor.submitApplication');
+export const getApplicationStatus = stubNotImplemented('vendor.getApplicationStatus');
+export const resubmitApplication = stubNotImplemented('vendor.resubmitApplication');
+export const activateAccount = stubNotImplemented('vendor.activateAccount');
+export const sendAgreementOtp = stubNotImplemented('vendor.sendAgreementOtp');
+export const signAgreement = stubNotImplemented('vendor.signAgreement');
