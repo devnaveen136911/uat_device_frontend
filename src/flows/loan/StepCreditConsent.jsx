@@ -8,13 +8,20 @@ import Notice from '../../components/Notice.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as authService from '../../services/auth.js';
+import { isMobile, onlyDigits } from '../../utils/validators.js';
 
 export default function StepCreditConsent() {
   const navigate = useNavigate();
   const { file, updateFile } = useLoan();
+  const [mobile, setMobile] = useState('');
   const [consent, setConsent] = useState(Boolean(file.creditConsentAt));
   const [otpOpen, setOtpOpen] = useState(false);
   const [otpRef, setOtpRef] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const last4 = String(file.mobileMasked || '').slice(-4);
+  const mobileOk = isMobile(mobile) && (!last4 || mobile.endsWith(last4));
 
   const handleVerified = async (data) => {
     await updateFile({
@@ -63,6 +70,23 @@ export default function StepCreditConsent() {
               </div>
             </div>
 
+            {!otpOpen && (
+              <div className="field">
+                <label className="field-label" htmlFor="credit-mobile">
+                  Confirm customer mobile (ends with {last4})
+                </label>
+                <input
+                  id="credit-mobile"
+                  className="input"
+                  type="tel"
+                  inputMode="numeric"
+                  placeholder="10-digit mobile number"
+                  value={mobile}
+                  onChange={(e) => { setMobile(onlyDigits(e.target.value, 10)); setError(''); }}
+                />
+              </div>
+            )}
+
             <label className="check-line">
               <input
                 type="checkbox"
@@ -75,18 +99,27 @@ export default function StepCreditConsent() {
               </span>
             </label>
 
+            {error && <Notice tone="error">{error}</Notice>}
+
             {!otpOpen && (
               <button
                 type="button"
                 className="btn-primary"
-                disabled={!consent}
+                disabled={!consent || !mobileOk || busy}
                 onClick={async () => {
-                  const r = await authService.sendOtp({ mobile: file.mobileMasked, purpose: 'CUSTOMER_CONSENT' });
-                  if (r.ok && r.data?.otpRef) setOtpRef(r.data.otpRef);
+                  setBusy(true);
+                  setError('');
+                  const r = await authService.sendOtp({ mobile, purpose: 'CUSTOMER_CONSENT' });
+                  setBusy(false);
+                  if (!r.ok) {
+                    setError(r.message || 'Could not send consent OTP.');
+                    return;
+                  }
+                  if (r.data?.otpRef) setOtpRef(r.data.otpRef);
                   setOtpOpen(true);
                 }}
               >
-                Send consent OTP
+                {busy ? 'Sending OTP...' : 'Send consent OTP'}
               </button>
             )}
           </Card>
@@ -99,7 +132,7 @@ export default function StepCreditConsent() {
                 verifyLabel="Verify & check credit"
                 onVerify={(otp) => authService.verifyOtp({ otpRef, otp, purpose: 'CUSTOMER_CONSENT' })}
                 onResend={async () => {
-                  const r = await authService.sendOtp({ mobile: file.mobileMasked, purpose: 'CUSTOMER_CONSENT' });
+                  const r = await authService.sendOtp({ mobile, purpose: 'CUSTOMER_CONSENT' });
                   if (r.ok && r.data?.otpRef) setOtpRef(r.data.otpRef);
                   return r;
                 }}
