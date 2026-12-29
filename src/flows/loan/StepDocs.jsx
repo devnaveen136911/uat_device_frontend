@@ -8,6 +8,7 @@ import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as loanService from '../../services/loan.js';
+import { resolveApiUrl } from '../../adapters/http/client.js';
 
 export default function StepDocs() {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ export default function StepDocs() {
       setError(res.message || 'Photo upload failed. Please try again.');
       return;
     }
-    setter({ ...photo, photoId: res.data?.photoId, url: res.data?.url || photo.url });
+    setter({ ...photo, photoId: res.data?.photoId, url: resolveApiUrl(res.data?.url) || photo.url });
   };
 
   const canContinue = Boolean(invoice && phoneFront && phoneBack);

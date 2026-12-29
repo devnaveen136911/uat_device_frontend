@@ -9,6 +9,7 @@ import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as loanService from '../../services/loan.js';
+import { resolveApiUrl } from '../../adapters/http/client.js';
 import { onlyDigits } from '../../utils/validators.js';
 
 const INCOME_BANDS = ['Below 15k', '15k-25k', '25k-40k', 'Above 40k'];
@@ -38,7 +39,7 @@ export default function StepSelfieProfile() {
     setSelfie({
       ...photo,
       photoId: uploaded.data?.photoId,
-      url: uploaded.data?.url || photo.url,
+      url: resolveApiUrl(uploaded.data?.url) || photo.url,
     });
   };
 

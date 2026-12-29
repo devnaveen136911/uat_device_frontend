@@ -36,6 +36,18 @@ function makeUuid() {
   return `req_${Date.now()}_${Math.random().toString(16).slice(2, 10)}`;
 }
 
+/** Resolves relative /api/... URLs returned by the backend against API_BASE_URL's origin. */
+export function resolveApiUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (!url.startsWith('/')) return url;
+  try {
+    const origin = new URL(API_BASE_URL, window.location.origin).origin;
+    return `${origin}${url}`;
+  } catch {
+    return url;
+  }
+}
+
 function buildUrl(path, query) {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   const base = `${API_BASE_URL}${cleanPath}`;
