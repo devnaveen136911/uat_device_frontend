@@ -17,7 +17,7 @@ export default function StepEsign() {
     const res = await vendorService.sendAgreementOtp();
     setBusy(false);
     if (!res.ok) return setError(res.message);
-    goNext('esign');
+    goNext('esign', { esignSessionId: res.data?.esignSessionId || null });
   };
 
   return (
