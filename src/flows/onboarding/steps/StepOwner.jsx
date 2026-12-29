@@ -15,6 +15,7 @@ export default function StepOwner() {
   const o = draft.owner;
   const [aadhaar, setAadhaar] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [kycSessionId, setKycSessionId] = useState(null);
   const [owner, setOwner] = useState(o.verified ? { name: o.name, last4: o.aadhaarLast4 } : null);
   const [selfie, setSelfie] = useState(o.selfie);
   const [face, setFace] = useState(o.faceScore);
@@ -30,16 +31,19 @@ export default function StepOwner() {
     const res = await kycService.sendAadhaarOtp({ aadhaar });
     setBusy(false);
     if (!res.ok) return setError(res.message);
+    setKycSessionId(res.data?.kycSessionId || null);
     setOtpSent(true);
   };
 
   const onSelfie = async (photo) => {
     setSelfie(photo);
     setFace(null);
+    setError('');
     setMatching(true);
-    const res = await kycService.matchSelfie({});
+    const res = await kycService.matchSelfie(photo);
     setMatching(false);
-    if (res.ok) setFace(res.data.score);
+    if (res.ok) setFace(res.data?.faceScore ?? res.data?.score ?? 0);
+    else setError(res.message || 'Face match failed. Please retake selfie.');
   };
 
   const ready = owner && selfie && face;
@@ -82,8 +86,12 @@ export default function StepOwner() {
         <OtpPanel
           idPrefix="ob-aadhaar-otp"
           sentTo="the mobile linked with Aadhaar"
-          onVerify={(otp) => kycService.verifyAadhaarOtp({ otp })}
-          onResend={() => kycService.sendAadhaarOtp({ aadhaar })}
+          onVerify={(otp) => kycService.verifyAadhaarOtp({ kycSessionId, otp })}
+          onResend={async () => {
+            const res = await kycService.sendAadhaarOtp({ aadhaar });
+            if (res.ok && res.data?.kycSessionId) setKycSessionId(res.data.kycSessionId);
+            return res;
+          }}
           onVerified={(d) => { setOwner({ name: d.name, last4: aadhaar.slice(-4) }); setAadhaar(''); }}
           verifyLabel="Verify Aadhaar"
         />
