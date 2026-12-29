@@ -13,13 +13,14 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true;
     async function boot() {
-      const [sessRes, retRes] = await Promise.all([
-        authService.getSession(),
-        vendorService.getRetailerProfile(),
-      ]);
+      const sessRes = await authService.getSession();
       if (!active) return;
-      if (sessRes.ok) setSession(sessRes.data);
-      if (retRes.ok) setRetailer(retRes.data);
+      if (sessRes.ok && sessRes.data?.authenticated) {
+        setSession(sessRes.data);
+        const retRes = await vendorService.getRetailerProfile();
+        if (!active) return;
+        if (retRes.ok) setRetailer(retRes.data);
+      }
       setBooting(false);
     }
     boot();
