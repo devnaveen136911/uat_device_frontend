@@ -92,27 +92,35 @@ export async function buildPhotoFormData(photo, extraFields = {}) {
   return fd;
 }
 
+let refreshPromise = null;
+
 async function tryRefreshAccessToken() {
-  try {
-    const res = await fetch(buildUrl('/auth/refresh'), {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        'X-Request-Id': makeUuid(),
-        Accept: 'application/json',
-      },
-    });
-    if (!res.ok) return null;
-    const json = await res.json().catch(() => null);
-    const nextToken = json?.data?.accessToken;
-    if (json?.ok && nextToken) {
-      setAccessToken(nextToken);
-      return nextToken;
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    try {
+      const res = await fetch(buildUrl('/auth/refresh'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'X-Request-Id': makeUuid(),
+          Accept: 'application/json',
+        },
+      });
+      if (!res.ok) return null;
+      const json = await res.json().catch(() => null);
+      const nextToken = json?.data?.accessToken;
+      if (json?.ok && nextToken) {
+        setAccessToken(nextToken);
+        return nextToken;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
     }
-    return null;
-  } catch {
-    return null;
-  }
+  })();
+  return refreshPromise;
 }
 
 /**
