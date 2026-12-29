@@ -10,10 +10,11 @@ import { isMobile, onlyDigits } from '../../../utils/validators.js';
 
 export default function StepMobile() {
   const navigate = useNavigate();
-  const { draft, goNext } = useOnboarding();
+  const { draft, goNext, reloadDraft } = useOnboarding();
   const [mobile, setMobile] = useState(draft.mobile || '');
   const [consent, setConsent] = useState(Boolean(draft.consent));
   const [sent, setSent] = useState(false);
+  const [otpRef, setOtpRef] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -23,9 +24,10 @@ export default function StepMobile() {
   const send = async () => {
     setError('');
     setBusy(true);
-    const res = await authService.sendOtp({ mobile });
+    const res = await authService.sendOtp({ mobile, purpose: 'REGISTER' });
     setBusy(false);
     if (!res.ok) return setError(res.message);
+    setOtpRef(res.data?.otpRef || null);
     setSent(true);
   };
 
@@ -73,9 +75,16 @@ export default function StepMobile() {
           <OtpPanel
             idPrefix="ob-otp"
             sentTo={`+91 XXXXXX${mobile.slice(-4)}`}
-            onVerify={(otp) => authService.verifyOtp({ mobile, otp })}
-            onResend={() => authService.sendOtp({ mobile })}
-            onVerified={() => goNext('mobile', { mobile, consent, mobileVerified: true })}
+            onVerify={(otp) => authService.verifyOtp({ mobile, otpRef, otp, purpose: 'REGISTER' })}
+            onResend={async () => {
+              const res = await authService.sendOtp({ mobile, purpose: 'REGISTER' });
+              if (res.ok && res.data?.otpRef) setOtpRef(res.data.otpRef);
+              return res;
+            }}
+            onVerified={async () => {
+              await reloadDraft();
+              await goNext('mobile', { mobile, consent, mobileVerified: true });
+            }}
             verifyLabel="Verify & continue"
           />
           <button type="button" className="link-btn" onClick={() => setSent(false)}>Change number</button>
