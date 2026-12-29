@@ -36,7 +36,7 @@ export default function StepBank() {
   const verify = async () => {
     setBusy(true);
     setError('');
-    const res = await kycService.verifyBankAccount({ accountNo: acc, ifsc });
+    const res = await kycService.verifyBankAccount({ accountNo: acc, ifsc, holder });
     setBusy(false);
     if (!res.ok) return setError(res.message);
     setResult(res.data);
