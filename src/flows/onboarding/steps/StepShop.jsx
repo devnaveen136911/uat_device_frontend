@@ -149,9 +149,12 @@ export default function StepShop() {
             hint={p.hint}
             value={photos[p.key]}
             withLocation
-            onChange={(v) => {
+            onChange={async (v) => {
               const next = { ...photos, [p.key]: v };
               setPhotos(next);
+              if (v && !isMockMode) {
+                await kycService.uploadPhoto(p.key, v);
+              }
               persist({ photos: next });
             }}
           />
