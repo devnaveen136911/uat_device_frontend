@@ -4,11 +4,14 @@ import AppBar from '../../components/AppBar.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { downloadDoc, LOAN_DOCS } from './loanDocs.js';
+import { isMockMode } from '../../config/env.js';
 
 export default function StepEsignDone() {
   const navigate = useNavigate();
   const { file } = useLoan();
+  const { retailer } = useAuth();
 
   return (
     <>
@@ -27,7 +30,7 @@ export default function StepEsignDone() {
               <CheckCircle2 size={36} />
             </span>
             <h2>All 3 documents signed!</h2>
-            <p>Ref: {file.esignRefId || 'DIGIO-DEMO'}</p>
+            <p>Ref: {file.esignRefId || (isMockMode ? 'DIGIO-DEMO' : 'Not available')}</p>
           </div>
 
           <div className="stack">
@@ -49,7 +52,7 @@ export default function StepEsignDone() {
                   type="button"
                   className="appbar__icon-btn"
                   aria-label={`Download ${doc.title}`}
-                  onClick={() => downloadDoc(doc.key, file)}
+                  onClick={() => downloadDoc(doc.key, file, retailer)}
                 >
                   <Download size={18} />
                 </button>

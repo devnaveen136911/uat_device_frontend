@@ -8,6 +8,7 @@ import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
 import { bandForScore } from '../../services/credit.js';
+import { isMockMode } from '../../config/env.js';
 import { formatRs } from '../../utils/format.js';
 import { formatDate } from '../../utils/time.js';
 
@@ -26,11 +27,13 @@ export default function StepLimit() {
   const band = bandForScore(score);
   const maxPhonePrice = limit > 0 ? Math.floor(limit / (1 - minDownPct / 100) / 100) * 100 : 0;
 
-  const reasons = file.creditReasons || [
-    `Approved limit: ${formatRs(limit)} based on credit policy (demo)`,
-    'Income and existing EMI capacity checked',
-    'Shop risk profile: Low',
-  ];
+  const reasons = file.creditReasons || (isMockMode
+    ? [
+        `Approved limit: ${formatRs(limit)} based on credit policy (demo)`,
+        'Income and existing EMI capacity checked',
+        'Shop risk profile: Low',
+      ]
+    : []);
 
   const handleNext = async () => {
     if (isRejected) {

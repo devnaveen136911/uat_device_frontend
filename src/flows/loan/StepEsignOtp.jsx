@@ -8,6 +8,7 @@ import StepRing from './StepRing.jsx';
 import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as esignService from '../../services/esign.js';
+import { isMockMode } from '../../config/env.js';
 
 export default function StepEsignOtp() {
   const navigate = useNavigate();
@@ -44,6 +45,8 @@ export default function StepEsignOtp() {
     navigate(`/loan/${file.fileNo}/esign/done`, { replace: true });
   };
 
+  const aadhaarLast4 = file.aadhaarLast4 || (isMockMode ? '7890' : '----');
+
   return (
     <>
       <AppBar
@@ -61,14 +64,16 @@ export default function StepEsignOtp() {
             <p>One OTP signs KFS, Sanction Letter and Loan Agreement together.</p>
           </div>
 
-          <Notice tone="info">
-            Demo e-Sign provider screen (Digio). Real provider opens in production.
-          </Notice>
+          {isMockMode && (
+            <Notice tone="info">
+              Demo e-Sign provider screen (Digio). Real provider opens in production.
+            </Notice>
+          )}
 
           <Card className="stack">
             <p style={{ fontSize: 14 }}>
               Borrower: <b>{file.customerName}</b><br />
-              Aadhaar: <b>XXXX XXXX {file.aadhaarLast4 || '7890'}</b>
+              Aadhaar: <b>XXXX XXXX {aadhaarLast4}</b>
             </p>
 
             <label className="check-line">
@@ -100,7 +105,7 @@ export default function StepEsignOtp() {
           {otpOpen && (
             <Card>
               <OtpPanel
-                sentTo={`Aadhaar XXXX XXXX ${file.aadhaarLast4 || '7890'}`}
+                sentTo={`Aadhaar XXXX XXXX ${aadhaarLast4}`}
                 idPrefix="esign-otp"
                 verifyLabel="Verify & sign all 3 docs"
                 onVerify={(otp) => esignService.verifyEsignOtp({ fileNo: file.fileNo, esignSessionId, otp })}

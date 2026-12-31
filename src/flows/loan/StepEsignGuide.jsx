@@ -7,6 +7,7 @@ import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
 import { LOAN_DOCS } from './loanDocs.js';
+import { isMockMode } from '../../config/env.js';
 
 export default function StepEsignGuide() {
   const navigate = useNavigate();
@@ -55,7 +56,7 @@ export default function StepEsignGuide() {
 
           <Card style={{ background: 'var(--color-surface-low)' }}>
             <p className="form-hint" style={{ fontSize: 13 }}>
-              Borrower: <b>{file.customerName}</b> · Aadhaar <b>XXXX XXXX {file.aadhaarLast4 || '7890'}</b>
+              Borrower: <b>{file.customerName}</b> · Aadhaar <b>XXXX XXXX {file.aadhaarLast4 || (isMockMode ? '7890' : '----')}</b>
             </p>
           </Card>
 

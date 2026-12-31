@@ -6,6 +6,7 @@ import VerifiedRows from '../../components/VerifiedRows.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
+import { isMockMode } from '../../config/env.js';
 import { formatRs } from '../../utils/format.js';
 
 export default function StepMandateResult() {
@@ -42,7 +43,7 @@ export default function StepMandateResult() {
               <VerifiedRows
                 rows={[
                   ['Method', String(file.mandateMethod || 'UPI_AUTOPAY').replace('_', ' ')],
-                  ['UMRN', file.mandateUmrn || 'UMRN-DEMO'],
+                  ['UMRN', file.mandateUmrn || (isMockMode ? 'UMRN-DEMO' : 'Not available')],
                   ['EMI amount', formatRs(file.emiAmount || 0)],
                 ]}
               />

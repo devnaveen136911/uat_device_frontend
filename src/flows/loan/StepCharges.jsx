@@ -7,6 +7,7 @@ import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as loanService from '../../services/loan.js';
+import { isMockMode } from '../../config/env.js';
 import { formatRs } from '../../utils/format.js';
 
 export default function StepCharges() {
@@ -15,8 +16,10 @@ export default function StepCharges() {
   const [collected, setCollected] = useState(Boolean(file.chargesConfirmed));
 
   const down = Number(file.downPayment || 0);
-  const fee = Number(file.processingFee || 499);
-  const gst = Number(file.processingGst || Math.round(fee * 0.18));
+  const feeKnown = file.processingFee != null || isMockMode;
+  const fee = feeKnown ? Number(file.processingFee ?? 499) : 0;
+  const gstKnown = file.processingGst != null || feeKnown;
+  const gst = gstKnown ? Number(file.processingGst ?? Math.round(fee * 0.18)) : 0;
   const totalUpfront = down + fee + gst;
 
   const handleSubmit = async () => {
@@ -63,15 +66,15 @@ export default function StepCharges() {
               </div>
               <div className="emi-summary-row">
                 <span>Processing fee</span>
-                <span>{formatRs(fee)}</span>
+                <span>{feeKnown ? formatRs(fee) : 'Not available'}</span>
               </div>
               <div className="emi-summary-row">
                 <span>GST (18% on fee)</span>
-                <span>{formatRs(gst)}</span>
+                <span>{gstKnown ? formatRs(gst) : 'Not available'}</span>
               </div>
               <div className="emi-summary-total">
                 <span>Total collected from customer</span>
-                <span>{formatRs(totalUpfront)}</span>
+                <span>{feeKnown && gstKnown ? formatRs(totalUpfront) : 'Not available'}</span>
               </div>
             </div>
           </Card>
@@ -88,7 +91,7 @@ export default function StepCharges() {
                 onChange={(e) => setCollected(e.target.checked)}
               />
               <span>
-                I confirm that <b>{formatRs(totalUpfront)}</b> has been collected from {file.customerName} (cash / UPI).
+                I confirm that <b>{feeKnown && gstKnown ? formatRs(totalUpfront) : 'the upfront amount'}</b> has been collected from {file.customerName} (cash / UPI).
               </span>
             </label>
           </Card>

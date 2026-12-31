@@ -8,6 +8,7 @@ import StepProgress from '../../components/StepProgress.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import PhoneArt from '../workspace/PhoneArt.jsx';
 import { useLoan } from './LoanContext.jsx';
+import { isMockMode } from '../../config/env.js';
 import * as productService from '../../services/product.js';
 import { emiFor } from '../../utils/emi.js';
 import { formatRs } from '../../utils/format.js';
@@ -48,7 +49,7 @@ export default function StepScheme() {
 
   const product = products.find((p) => p.id === productId) || products[0] || null;
   const scheme = schemes.find((s) => s.id === schemeId) || schemes[0] || null;
-  const approvedLimit = Number(file.approvedLimit || 35000);
+  const approvedLimit = Number(file.approvedLimit ?? (isMockMode ? 35000 : 0));
 
   const bounds = useMemo(() => {
     if (!product || !scheme) return { minDown: 0, maxDown: 0, minDownPct: 20 };

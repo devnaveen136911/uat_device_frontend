@@ -9,6 +9,7 @@ import StepRing from './StepRing.jsx';
 import LoanErrorState from './LoanErrorState.jsx';
 import * as authService from '../../services/auth.js';
 import * as loanService from '../../services/loan.js';
+import { isMockMode } from '../../config/env.js';
 import { isMobile, onlyDigits } from '../../utils/validators.js';
 import '../../components/forms.css';
 import './loan.css';
@@ -51,7 +52,7 @@ export default function StepNewMobile() {
     setBusy(true);
     const created = await loanService.createLoanFile({
       mobile,
-      customerName: name.trim() || 'Ravi Kumar Verma',
+      customerName: name.trim() || (isMockMode ? 'Ravi Kumar Verma' : undefined),
       productId: preselectedProduct,
       verificationToken: data?.verificationToken,
     });

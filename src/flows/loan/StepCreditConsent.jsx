@@ -55,7 +55,7 @@ export default function StepCreditConsent() {
           </Notice>
 
           <Card className="stack">
-            <div className="verified-rows">
+            <dl className="verified-rows">
               <div className="verified-row">
                 <dt>Customer</dt>
                 <dd>{file.customerName}</dd>
@@ -68,7 +68,7 @@ export default function StepCreditConsent() {
                 <dt>PAN</dt>
                 <dd>{file.pan || 'Verified'}</dd>
               </div>
-            </div>
+            </dl>
 
             {!otpOpen && (
               <div className="field">

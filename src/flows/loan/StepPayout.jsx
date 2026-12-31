@@ -7,12 +7,16 @@ import VerifiedRows from '../../components/VerifiedRows.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import * as loanService from '../../services/loan.js';
+import { isMockMode } from '../../config/env.js';
 import { formatRs } from '../../utils/format.js';
 
 export default function StepPayout() {
   const navigate = useNavigate();
   const { file, reload } = useLoan();
+  const { retailer } = useAuth();
+  const shopName = retailer?.shopName || (isMockMode ? 'Shree Sai Mobile Point' : 'your registered shop bank account');
   const [paid, setPaid] = useState(file.status === 'approved' && Boolean(file.utr));
   const [utr, setUtr] = useState(file.utr || '');
 
@@ -63,7 +67,7 @@ export default function StepPayout() {
             <h2>{paid ? 'Payout credited!' : 'NEFT payout pending...'}</h2>
             <p>
               {paid
-                ? `${formatRs(file.loanAmount || 0)} transferred to Shree Sai Mobile Point.`
+                ? `${formatRs(file.loanAmount || 0)} transferred to ${shopName}.`
                 : 'Initiating NEFT transfer to your registered shop bank account.'}
             </p>
           </div>
@@ -78,7 +82,7 @@ export default function StepPayout() {
                     ['Customer', file.customerName],
                     ['Phone', file.productName],
                     ['Amount paid', formatRs(file.loanAmount || 0)],
-                    ['Mode', 'NEFT (Demo)'],
+                    ['Mode', isMockMode ? 'NEFT (Demo)' : 'NEFT'],
                   ]}
                 />
               </Card>

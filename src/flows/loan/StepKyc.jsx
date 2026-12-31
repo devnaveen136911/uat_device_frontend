@@ -14,6 +14,7 @@ import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
 import { endKycTrip, getKycTrip, leaveForKyc } from '../onboarding/kycTrip.js';
 import * as loanService from '../../services/loan.js';
+import { isMockMode } from '../../config/env.js';
 import { isAadhaar, isPan, upper } from '../../utils/validators.js';
 import '../onboarding/onboarding.css';
 
@@ -48,8 +49,8 @@ export default function StepKyc() {
     file.aadhaarVerified
       ? {
           name: file.customerName,
-          dob: file.dob || '14/05/1994',
-          address: file.address || '12, Demo Nagar, Satellite, Ahmedabad 380015',
+          dob: file.dob || (isMockMode ? '14/05/1994' : 'Not available'),
+          address: file.address || (isMockMode ? '12, Demo Nagar, Satellite, Ahmedabad 380015' : 'Not available'),
         }
       : null,
   );
@@ -81,8 +82,8 @@ export default function StepKyc() {
       setAadhaarLast4(file.aadhaarLast4 || '');
       setAadhaarData({
         name: file.customerName,
-        dob: file.dob || '14/05/1994',
-        address: file.address || '12, Demo Nagar, Satellite, Ahmedabad 380015',
+        dob: file.dob || (isMockMode ? '14/05/1994' : 'Not available'),
+        address: file.address || (isMockMode ? '12, Demo Nagar, Satellite, Ahmedabad 380015' : 'Not available'),
       });
     }
   }, [file.aadhaarVerified, file.aadhaarLast4, file.customerName, file.dob, file.address]);
@@ -203,7 +204,7 @@ export default function StepKyc() {
     setAadhaarSent(false);
     await updateFile({
       customerName: data.name || file.customerName,
-      aadhaarLast4: aadhaarLast4 || '7890',
+      aadhaarLast4: aadhaarLast4 || (isMockMode ? '7890' : undefined),
       aadhaarVerified: true,
       dob: data.dob,
       address: data.address,
@@ -406,10 +407,10 @@ export default function StepKyc() {
             ) : (
               <VerifiedRows
                 rows={[
-                  ['Aadhaar', `XXXX XXXX ${aadhaarLast4 || file.aadhaarLast4 || '7890'}`],
-                  ['Name', aadhaarData.name],
-                  ['DOB', aadhaarData.dob],
-                  ['Address', aadhaarData.address],
+                  ['Aadhaar', `XXXX XXXX ${aadhaarLast4 || file.aadhaarLast4 || (isMockMode ? '7890' : '----')}`],
+                  ['Name', aadhaarData.name || (isMockMode ? undefined : 'Not available')],
+                  ['DOB', aadhaarData.dob || (isMockMode ? undefined : 'Not available')],
+                  ['Address', aadhaarData.address || (isMockMode ? undefined : 'Not available')],
                 ]}
               />
             )}

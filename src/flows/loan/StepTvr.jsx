@@ -7,11 +7,15 @@ import Notice from '../../components/Notice.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import * as loanService from '../../services/loan.js';
+import { isMockMode } from '../../config/env.js';
 
 export default function StepTvr() {
   const navigate = useNavigate();
   const { file, updateFile } = useLoan();
+  const { retailer } = useAuth();
+  const shopName = retailer?.shopName || (isMockMode ? 'Shree Sai Mobile Point' : 'your registered shop bank account');
   const [state, setState] = useState(file.tvrApproved ? 'approved' : 'calling'); // calling | approved | failed
 
   const runCheck = () => {
@@ -102,10 +106,12 @@ export default function StepTvr() {
           <Card>
             <Notice tone={state === 'approved' ? 'success' : state === 'failed' ? 'error' : 'info'}>
               {state === 'calling'
-                ? 'Demo mode: TVR auto-approves in ~4 seconds (toggle "TVR call failed" in Demo screens to test failure).'
+                ? (loanService.isLoanMock
+                    ? 'Demo mode: TVR auto-approves in ~4 seconds (toggle "TVR call failed" in Demo screens to test failure).'
+                    : 'Waiting for Namra tele-verification call to complete.')
                 : state === 'failed'
                   ? 'You can retry TVR once the customer is available.'
-                  : 'Approved for NEFT disbursement to Shree Sai Mobile Point.'}
+                  : `Approved for NEFT disbursement to ${shopName}.`}
             </Notice>
           </Card>
         </div>
