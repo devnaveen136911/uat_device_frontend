@@ -14,6 +14,8 @@ export default function ForgotPassword() {
   const navigate = useNavigate();
   const [stage, setStage] = useState('mobile');
   const [mobile, setMobile] = useState('');
+  const [otpRef, setOtpRef] = useState('');
+  const [verificationToken, setVerificationToken] = useState('');
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [error, setError] = useState('');
@@ -22,18 +24,31 @@ export default function ForgotPassword() {
   const send = async () => {
     setBusy(true);
     setError('');
-    const res = await authService.sendOtp({ mobile });
+    const res = await authService.sendOtp({ mobile, purpose: 'RESET' });
     setBusy(false);
     if (!res.ok) return setError(res.message);
+    setOtpRef(res.data?.otpRef || '');
+    setVerificationToken('');
     setStage('otp');
   };
 
   const save = async () => {
     setBusy(true);
     setError('');
-    const res = await authService.resetPassword({ mobile, password: pw });
+    const res = await authService.resetPassword({ mobile, verificationToken, password: pw });
     setBusy(false);
-    if (!res.ok) return setError(res.message);
+    if (!res.ok) {
+      if (res.code === 'TOKEN_INVALID') {
+        setVerificationToken('');
+        setOtpRef('');
+        setPw('');
+        setPw2('');
+        setStage('mobile');
+      }
+      return setError(res.message);
+    }
+    setVerificationToken('');
+    setOtpRef('');
     setStage('done');
   };
 
@@ -67,9 +82,17 @@ export default function ForgotPassword() {
             <OtpPanel
               idPrefix="fp-otp"
               sentTo={`+91 XXXXXX${mobile.slice(-4)}`}
-              onVerify={(otp) => authService.verifyOtp({ mobile, otp })}
-              onResend={() => authService.sendOtp({ mobile })}
-              onVerified={() => setStage('password')}
+              onVerify={(otp) => authService.verifyOtp({ mobile, otpRef, otp, purpose: 'RESET' })}
+              onResend={async () => {
+                const res = await authService.sendOtp({ mobile, purpose: 'RESET' });
+                if (res.ok && res.data?.otpRef) setOtpRef(res.data.otpRef);
+                return res;
+              }}
+              onVerified={(d) => {
+                setError('');
+                setVerificationToken(d?.verificationToken || '');
+                setStage('password');
+              }}
             />
           )}
           {stage === 'password' && (
