@@ -16,6 +16,48 @@ export const LOAN_STEPS = [
   { num: 15, title: 'Payout / NEFT', sub: 'Credited to shop', path: 'payout', phase: 5 },
 ];
 
+/** Lowest `currentStep` a file needs before each loan screen may open. */
+const MIN_STEP = {
+  kyc: 1,
+  selfie: 2,
+  credit: 3,
+  'credit-check': 3,
+  limit: 4,
+  product: 5,
+  scheme: 5,
+  schedule: 5,
+  imei: 6,
+  'imei-manual': 6,
+  esign: 7,
+  'esign/otp': 7,
+  'esign/done': 8,
+  mandate: 8,
+  'mandate/wait': 8,
+  'mandate/result': 8,
+  lock: 9,
+  docs: 10,
+  more: 11,
+  charges: 12,
+  submitted: 13,
+  tvr: 14,
+  payout: 15,
+};
+
+/**
+ * Returns the route to go to when `screen` (path after /loan/:fileNo/) must not open for this file, else null.
+ * checkOrder: false when the server owns the step order (http mode answers STEP_NOT_ALLOWED itself).
+ */
+export function blockedLoanRoute(file, screen, { checkOrder = true } = {}) {
+  const detail = `/files/${file.fileNo}`;
+  if (screen === 'tracker' || screen === '') return null;
+  if (file.status === 'cancelled') return detail;
+  if (file.status === 'rejected') return screen === 'limit' || screen === 'tvr' ? null : detail;
+  if (screen === 'cancel') return file.status === 'approved' ? detail : null;
+  if (!checkOrder || file.status === 'approved') return null;
+  const need = MIN_STEP[screen] ?? MIN_STEP[screen.split('/')[0]] ?? 1;
+  return Number(file.currentStep || 1) < need ? resumeRouteForFile(file) : null;
+}
+
 export function resumeRouteForFile(file) {
   if (!file) return '/loan/new';
   const step = Number(file.currentStep || 1);

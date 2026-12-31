@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-phone
 dev-dist
 .env
 .env.local

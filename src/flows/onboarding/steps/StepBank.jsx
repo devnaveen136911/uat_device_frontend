@@ -5,12 +5,14 @@ import Notice from '../../../components/Notice.jsx';
 import VerifiedRows from '../../../components/VerifiedRows.jsx';
 import { useOnboarding } from '../OnboardingContext.jsx';
 import * as kycService from '../../../services/kyc.js';
+import { shopNameOf } from '../steps.js';
+import { isMockMode } from '../../../config/env.js';
 import { isAccountNo, isIfsc, onlyDigits, upper } from '../../../utils/validators.js';
 
 export default function StepBank() {
   const { draft, goNext } = useOnboarding();
   const b = draft.bank;
-  const businessName = draft.hasGst ? draft.gst?.tradeName : draft.noGst?.shopName;
+  const businessName = shopNameOf(draft);
   const [holder, setHolder] = useState(b.holder || businessName || '');
   const [acc, setAcc] = useState('');
   const [acc2, setAcc2] = useState('');
@@ -82,7 +84,7 @@ export default function StepBank() {
             {ifsc.length === 11 && !isIfsc(ifsc) && <span className="form-error">IFSC is 4 letters, 0, then 6 letters or digits.</span>}
             {bankInfo && <span className="form-hint"><Landmark size={12} style={{ verticalAlign: -2 }} /> {bankInfo.bankName}, {bankInfo.branch}</span>}
           </div>
-          <Notice tone="info">We send Rs 1 to this account to check that it is real and the name matches. Demo: account numbers ending 0000 fail.</Notice>
+          <Notice tone="info">We send Rs 1 to this account to check that it is real and the name matches.{isMockMode ? ' Demo: account numbers ending 0000 fail.' : ''}</Notice>
         </>
       )}
       {error && <Notice tone="error">{error}</Notice>}
@@ -98,6 +100,7 @@ export default function StepBank() {
               ['Name match', `${result.nameMatchScore}%`],
             ]}
           />
+          {result.nameMatchScore < 80 && <Notice tone="warn">The name at the bank is different from the holder name. Namra will check this before approval.</Notice>}
           <Notice tone="warn">Payouts go only to this account. Changing it later needs approval.</Notice>
           <button type="button" className="link-btn" onClick={() => setResult(null)}>Use a different account</button>
         </>

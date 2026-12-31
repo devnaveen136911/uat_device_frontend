@@ -47,7 +47,7 @@ export default function LoanTracker() {
               {LOAN_STEPS.map((s) => {
                 const done = file.status === 'approved' || s.num < current;
                 const isCurrent = file.status !== 'approved' && s.num === current;
-                const clickable = Boolean(s.path) && (file.status === 'approved' || s.num <= current);
+                const clickable = Boolean(s.path) && file.status !== 'cancelled' && file.status !== 'rejected' && (file.status === 'approved' || s.num <= current);
                 return (
                   <li key={s.num}>
                     <button

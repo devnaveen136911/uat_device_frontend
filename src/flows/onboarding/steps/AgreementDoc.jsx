@@ -1,6 +1,8 @@
+import { shopNameOf } from '../steps.js';
+
 /** Dealer agreement preview, filled from the onboarding draft. Sample text for the demo only. */
 export default function AgreementDoc({ draft, signed = false, signedAt }) {
-  const shop = draft.hasGst ? draft.gst?.tradeName : draft.noGst?.shopName;
+  const shop = shopNameOf(draft) || 'the shop named in the business proof';
   const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   return (
     <article className="doc-preview" aria-label="Dealer agreement">

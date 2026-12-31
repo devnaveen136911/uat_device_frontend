@@ -9,7 +9,7 @@ import { isEmail } from '../../../utils/validators.js';
 
 const TYPES = [
   { key: true, icon: Receipt, title: 'I have GST', sub: 'GSTIN + PAN (PAN is fetched from GST). Fastest, details auto-filled.' },
-  { key: false, icon: BadgeCheck, title: 'No GST', sub: 'PAN + 2 business proofs, e.g. Shop & Establishment, Udyam, Trade licence.' },
+  { key: false, icon: BadgeCheck, title: 'No GST', sub: 'PAN + 1 business document: Udyam, Gumasta / Shop Act, Trade licence or other.' },
 ];
 
 export default function StepDetails() {

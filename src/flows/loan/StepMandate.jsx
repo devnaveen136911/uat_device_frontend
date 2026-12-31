@@ -12,7 +12,7 @@ import { formatRs } from '../../utils/format.js';
 
 const METHODS = [
   { id: 'UPI_AUTOPAY', title: 'UPI AutoPay', sub: 'Fastest · approved in customer UPI app', icon: Smartphone },
-  { id: 'ENACH', title: 'eNACH (NetBanking / Debit)', sub: 'Wait ~5 seconds for bank confirmation', icon: Building2 },
+  { id: 'ENACH', title: 'eNACH (Debit card / Aadhaar)', sub: 'Wait ~5 seconds for bank confirmation', icon: Building2 },
   { id: 'PHYSICAL_NACH', title: 'Physical NACH form', sub: 'Upload signed paper mandate later', icon: FileSignature },
 ];
 

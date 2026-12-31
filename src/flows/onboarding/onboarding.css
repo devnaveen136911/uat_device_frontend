@@ -131,3 +131,38 @@
 .acc--bad {
   color: var(--color-primary, #d7261e);
 }
+
+/* Back / jump / next row under the progress bar */
+.step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.step-nav .link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+/* Shown while the app hands over to DigiLocker and takes over again */
+.handover {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.handover__icon {
+  color: var(--color-primary);
+}
+
+.handover p {
+  max-width: 300px;
+  color: var(--color-ink-secondary);
+}

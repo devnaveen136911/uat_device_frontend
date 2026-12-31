@@ -1,14 +1,19 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as authService from '../services/auth.js';
 import * as vendorService from '../services/vendor.js';
 import { clearAccessToken, setAccessToken } from '../adapters/http/client.js';
 
 const AuthContext = createContext(null);
 
+// Could not reach the server: this says nothing about whether the retailer is logged in.
+const UNREACHABLE = ['NETWORK_OFFLINE', 'TIMEOUT', 'SERVICE_BUSY'];
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [retailer, setRetailer] = useState(null);
   const [booting, setBooting] = useState(true);
+  const [bootFailed, setBootFailed] = useState(false);
+  const [bootTry, setBootTry] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -21,12 +26,18 @@ export function AuthProvider({ children }) {
         if (!active) return;
         if (retRes.ok) setRetailer(retRes.data);
       }
+      setBootFailed(!sessRes.ok && UNREACHABLE.includes(sessRes.code));
       setBooting(false);
     }
     boot();
     return () => {
       active = false;
     };
+  }, [bootTry]);
+
+  const retryBoot = useCallback(() => {
+    setBooting(true);
+    setBootTry((n) => n + 1);
   }, []);
 
   const login = async ({ identifier, password }) => {
@@ -68,6 +79,8 @@ export function AuthProvider({ children }) {
         session,
         retailer,
         booting,
+        bootFailed,
+        retryBoot,
         isAuthenticated: Boolean(session?.authenticated),
         login,
         loginMpin,

@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppBar from '../../components/AppBar.jsx';
+import AadhaarInput from '../../components/AadhaarInput.jsx';
 import Card from '../../components/Card.jsx';
 import OtpPanel from '../../components/OtpPanel.jsx';
+import Notice from '../../components/Notice.jsx';
+import PanDetails, { needsPanDetails, panDetailsOk } from '../../components/PanDetails.jsx';
 import VerifiedRows from '../../components/VerifiedRows.jsx';
 import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as loanService from '../../services/loan.js';
-import { isAadhaar, isPan, onlyDigits, upper } from '../../utils/validators.js';
+import { isAadhaar, isPan, upper } from '../../utils/validators.js';
 
 export default function StepKyc() {
   const navigate = useNavigate();
@@ -21,6 +24,8 @@ export default function StepKyc() {
   );
   const [panError, setPanError] = useState('');
   const [panBusy, setPanBusy] = useState(false);
+  const [askDetails, setAskDetails] = useState(false);
+  const [details, setDetails] = useState({ name: file.customerName || '', dob: '' });
 
   const [aadhaar, setAadhaar] = useState('');
   const [aadhaarSent, setAadhaarSent] = useState(false);
@@ -46,10 +51,12 @@ export default function StepKyc() {
       return;
     }
     setPanBusy(true);
-    const res = await loanService.verifyCustomerPan({ fileNo: file.fileNo, pan: clean });
+    const res = await loanService.verifyCustomerPan({ fileNo: file.fileNo, pan: clean, ...(askDetails ? details : {}) });
     setPanBusy(false);
     if (!res.ok) {
-      setPanError(res);
+      if (needsPanDetails(res.code)) setAskDetails(true);
+      // Being asked for more details is the next step, not an error
+      if (res.code !== 'PAN_DETAILS_REQUIRED' || askDetails) setPanError(res);
       return;
     }
     setPanData(res.data);
@@ -145,13 +152,19 @@ export default function StepKyc() {
                     <button
                       type="button"
                       className="btn-inline"
-                      disabled={panBusy || pan.length !== 10}
+                      disabled={panBusy || pan.length !== 10 || (askDetails && !panDetailsOk(details))}
                       onClick={handleVerifyPan}
                     >
                       {panBusy ? 'Checking...' : 'Verify'}
                     </button>
                   </div>
                 </div>
+                {askDetails && (
+                  <>
+                    <Notice tone="info">Enter the name and date of birth exactly as on the PAN card, then tap Verify.</Notice>
+                    <PanDetails idPrefix="cust-pan" value={details} onChange={(v) => { setDetails(v); setPanError(''); }} />
+                  </>
+                )}
                 {panError && <LoanErrorState error={panError} onRetry={handleVerifyPan} onClear={() => setPanError('')} />}
               </>
             ) : (
@@ -174,15 +187,11 @@ export default function StepKyc() {
                     <div className="field">
                       <label className="field-label" htmlFor="cust-aadhaar">Aadhaar number *</label>
                       <div className="row">
-                        <input
+                        <AadhaarInput
                           id="cust-aadhaar"
-                          className="input grow"
-                          inputMode="numeric"
-                          maxLength={12}
-                          placeholder="12-digit Aadhaar"
                           value={aadhaar}
-                          onChange={(e) => {
-                            setAadhaar(onlyDigits(e.target.value, 12));
+                          onChange={(digits) => {
+                            setAadhaar(digits);
                             setAadhaarError('');
                           }}
                         />

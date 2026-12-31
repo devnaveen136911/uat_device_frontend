@@ -28,7 +28,8 @@ function pickDraftWhitelist(patch = {}) {
       out.shop = {
         ...(patch.shop.address !== undefined ? { address: patch.shop.address } : {}),
         ...(patch.shop.brands !== undefined ? { brands: patch.shop.brands } : {}),
-        ...(patch.shop.manualAddress !== undefined ? { manualAddress: patch.shop.manualAddress } : {}),
+        ...(patch.shop.manualAddress !== undefined ? { manualAddress: patch.shop.manualAddress === true } : {}),
+        ...(patch.shop.location ? { location: patch.shop.location } : {}),
       };
     } else {
       out[key] = patch[key];

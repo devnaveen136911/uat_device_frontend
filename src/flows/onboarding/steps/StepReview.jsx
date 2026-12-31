@@ -15,7 +15,7 @@ export default function StepReview() {
 
   const business = draft.hasGst
     ? `${draft.gst?.tradeName}, GSTIN ${draft.gst?.gstin} verified, PAN linked`
-    : `${draft.noGst?.shopName}, PAN ${draft.noGst?.pan} + 2 business proofs (${draft.noGst?.proofs.map((p) => p.type).join(', ')})`;
+    : `${draft.noGst?.shopName || 'Shop name: our team reads it from your document'}, PAN ${draft.noGst?.pan}${draft.noGst?.panVerified ? '' : ' (being checked)'} + ${draft.noGst?.proofs.map((p) => p.type).join(', ')}`;
   const photoCount = Object.values(draft.shop?.photos || {}).filter(Boolean).length;
 
   const rows = [

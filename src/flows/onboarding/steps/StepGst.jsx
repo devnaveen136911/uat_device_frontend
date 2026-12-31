@@ -4,6 +4,8 @@ import StepScreen from '../StepScreen.jsx';
 import VerifiedRows from '../../../components/VerifiedRows.jsx';
 import Notice from '../../../components/Notice.jsx';
 import { useOnboarding } from '../OnboardingContext.jsx';
+import { isGstVerified } from '../steps.js';
+import { isMockMode } from '../../../config/env.js';
 import * as kycService from '../../../services/kyc.js';
 import { isGstin, upper } from '../../../utils/validators.js';
 
@@ -11,7 +13,7 @@ export default function StepGst() {
   const navigate = useNavigate();
   const { draft, goNext } = useOnboarding();
   const [gstin, setGstin] = useState(draft.gst?.gstin || '');
-  const [data, setData] = useState(draft.gst);
+  const [data, setData] = useState(isGstVerified(draft.gst) ? draft.gst : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -23,6 +25,7 @@ export default function StepGst() {
     const res = await kycService.verifyGstin({ gstin });
     setBusy(false);
     if (!res.ok) return setError(res.message);
+    if (!isGstVerified(res.data)) return setError('This GSTIN could not be verified. Check the number and try again.');
     setData(res.data);
   };
 
@@ -31,7 +34,7 @@ export default function StepGst() {
       slug="gst"
       title="Verify your GST"
       sub="Enter your GSTIN. The PAN linked to it is fetched and verified automatically."
-      cta={{ label: 'Continue', disabled: !data, onClick: () => goNext('gst', { gst: data }) }}
+      cta={{ label: 'Continue', disabled: !data, onClick: () => goNext('gst', { ...(draft.gst?.pan && draft.gst.pan !== data.pan ? { owner: {}, bank: {} } : {}), gst: data }) }}
     >
       <div className="field">
         <label className="field-label" htmlFor="ob-gstin">GSTIN</label>
@@ -49,7 +52,7 @@ export default function StepGst() {
           </button>
         </div>
         {gstin.length === 15 && !formatOk && <span className="form-error">This does not look like a GSTIN. Example: 24ABCDE1234F1Z5</span>}
-        <span className="form-hint">Demo: any valid-format GSTIN works, e.g. 24ABCDE1234F1Z5</span>
+        {isMockMode && <span className="form-hint">Demo: any valid-format GSTIN works, e.g. 24ABCDE1234F1Z5</span>}
       </div>
 
       {error && <Notice tone="error">{error}</Notice>}
@@ -64,7 +67,7 @@ export default function StepGst() {
               ['Constitution', data.constitution],
               ['GST status', data.status],
               ['Address', data.address],
-            ]}
+            ].filter(([, value]) => value)}
           />
           <Notice tone="info">Fetched from government records. These details cannot be edited.</Notice>
         </>

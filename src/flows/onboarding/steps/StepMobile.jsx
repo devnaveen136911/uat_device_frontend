@@ -6,6 +6,7 @@ import OtpPanel from '../../../components/OtpPanel.jsx';
 import Notice from '../../../components/Notice.jsx';
 import { useOnboarding } from '../OnboardingContext.jsx';
 import * as authService from '../../../services/auth.js';
+import { isMockMode } from '../../../config/env.js';
 import { isMobile, onlyDigits } from '../../../utils/validators.js';
 
 export default function StepMobile() {
@@ -82,7 +83,9 @@ export default function StepMobile() {
               return res;
             }}
             onVerified={async () => {
-              await reloadDraft();
+              const saved = await reloadDraft();
+              // Someone who stopped halfway decides: continue with the saved details, or start new
+              if (saved && !isMockMode && (saved.email || saved.application)) return navigate('/register');
               await goNext('mobile', { mobile, consent, mobileVerified: true });
             }}
             verifyLabel="Verify & continue"

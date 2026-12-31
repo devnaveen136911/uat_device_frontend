@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { OnboardingProvider, useOnboarding } from './OnboardingContext.jsx';
-import { indexOf, stepsFor } from './steps.js';
+import { firstIncompleteBefore, indexOf, stepsFor } from './steps.js';
 import StepMobile from './steps/StepMobile.jsx';
 import StepDetails from './steps/StepDetails.jsx';
 import StepGst from './steps/StepGst.jsx';
@@ -36,7 +36,7 @@ const SCREENS = {
   done: StepDone,
 };
 
-/** Blocks jumping ahead of the furthest step reached; wrong-branch slugs go to the right step 3. */
+/** Blocks jumping ahead of the furthest step reached or past an unfinished step; wrong-branch slugs go to the right step 3. */
 function StepRoute() {
   const { step } = useParams();
   const { draft } = useOnboarding();
@@ -52,6 +52,9 @@ function StepRoute() {
   }
   const furthest = Math.max(0, indexOf(draft.step || 'mobile', draft.hasGst));
   if (indexOf(step, draft.hasGst) > furthest) return <Navigate to={`/register/${draft.step || 'mobile'}`} replace />;
+
+  const unfinished = firstIncompleteBefore(step, draft);
+  if (unfinished) return <Navigate to={`/register/${unfinished}`} replace />;
 
   return <Screen key={step} />;
 }

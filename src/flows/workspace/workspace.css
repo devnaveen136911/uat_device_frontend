@@ -223,7 +223,7 @@
 .fd-step {
   font-size: 12px;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
   background: var(--color-primary-fixed);
   padding: 4px 10px;
   border-radius: var(--radius-pill);
@@ -737,6 +737,10 @@
   background: var(--color-primary);
   color: #fff;
   border-bottom-right-radius: 4px;
+}
+
+.chat-msg--me small {
+  opacity: 1;
 }
 
 .chat-msg--support {

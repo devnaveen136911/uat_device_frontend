@@ -4,6 +4,7 @@ import { FilePlus2, PlayCircle } from 'lucide-react';
 import AppBar from '../../components/AppBar.jsx';
 import Dialog from '../../components/Dialog.jsx';
 import { useOnboarding } from './OnboardingContext.jsx';
+import { isMockMode } from '../../config/env.js';
 import { stepMeta, TOTAL_STEPS } from './steps.js';
 import '../../components/forms.css';
 
@@ -13,7 +14,7 @@ import '../../components/forms.css';
  */
 export default function ResumeChoice() {
   const navigate = useNavigate();
-  const { draft, reset } = useOnboarding();
+  const { draft, reset, save } = useOnboarding();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -26,6 +27,11 @@ export default function ResumeChoice() {
     await reset();
     setBusy(false);
     setConfirm(false);
+    // The mobile number was just verified by OTP on the real server, so it is not asked again
+    if (!isMockMode && draft.mobileVerified) {
+      await save({ consent: true, step: 'details' });
+      return navigate('/register/details', { replace: true });
+    }
     navigate('/register/mobile', { replace: true });
   };
 

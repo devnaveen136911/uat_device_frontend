@@ -6,7 +6,7 @@ import './forms.css';
 /**
  * Photo tile. Opens the in-app LiveCamera: the photo is always taken live.
  * There is no file picker / gallery upload anywhere in the app (rule from Naveen, 2026-12-28).
- * value: { url, capturedLive, capturedAt, lat?, lng? } kept on the device as a compressed JPEG data URL.
+ * value: a saved photo id (after a reload), or { url, capturedLive, capturedAt, lat?, lng? } kept on the device as a compressed JPEG data URL.
  */
 export default function PhotoTile({ label, hint, value, onChange, facing = 'environment', id, liveness = false, withLocation = false, guide }) {
   const [open, setOpen] = useState(false);
@@ -18,7 +18,7 @@ export default function PhotoTile({ label, hint, value, onChange, facing = 'envi
     <div className={`photo-tile ${value ? 'has-photo' : ''}`} id={id}>
       {value ? (
         <>
-          <img src={value.url} alt={label} className="photo-tile__img" />
+          {value.url && <img src={value.url} alt={label} className="photo-tile__img" />}
           <span className="photo-tile__ok"><Check size={14} /> {label}</span>
           <button type="button" className="photo-tile__retake" onClick={() => setOpen(true)}><RotateCcw size={14} /> Retake</button>
         </>

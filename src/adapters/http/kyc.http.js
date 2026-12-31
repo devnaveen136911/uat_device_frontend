@@ -23,13 +23,41 @@ export const verifyGstin = ({ gstin }) =>
     body: { gstin },
   });
 
-export const verifyPan = ({ pan }) =>
-  httpRequest('/onboarding/pan/verify', {
+export async function verifyPan({ pan, name, dob }) {
+  const res = await httpRequest('/onboarding/pan/verify', {
     method: 'POST',
     onboarding: true,
     idempotent: true,
-    body: { pan },
+    body: { pan, ...(name ? { name } : {}), ...(dob ? { dob } : {}) },
   });
+  // The server calls it panName; the screens use name, as in the mock adapter
+  return res.ok ? { ...res, data: { ...res.data, name: res.data?.panName || null } } : res;
+}
+
+/** Shop name and address from the Udyam record (by PAN, or by number) or the Shop Act record. */
+export const verifyBusiness = ({ docType, number, state }) =>
+  httpRequest('/onboarding/business/verify', {
+    method: 'POST',
+    onboarding: true,
+    idempotent: true,
+    body: { docType, ...(number ? { number } : {}), ...(state ? { state } : {}) },
+  });
+
+/** { ownerKyc: 'DIGILOCKER' | 'AADHAAR_OTP', udyamByPan } */
+export const getKycOptions = () => httpRequest('/onboarding/kyc-options', { method: 'GET', onboarding: true });
+
+export const resetOwner = () => httpRequest('/onboarding/owner/reset', { method: 'POST', onboarding: true, body: {} });
+
+export const startDigilocker = () =>
+  httpRequest('/onboarding/owner/digilocker', {
+    method: 'POST',
+    onboarding: true,
+    idempotent: true,
+    body: { redirectUrl: `${window.location.origin}/kyc-return` },
+  });
+
+export const checkDigilocker = ({ kycSessionId }) =>
+  httpRequest(`/onboarding/owner/digilocker/${encodeURIComponent(kycSessionId)}`, { method: 'GET', onboarding: true });
 
 export const sendAadhaarOtp = ({ aadhaar }) =>
   httpRequest('/onboarding/owner/aadhaar/otp', {

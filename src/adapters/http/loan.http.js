@@ -53,11 +53,11 @@ export const saveLoanStep = (fileNo, patch) => {
   });
 };
 
-export const verifyCustomerPan = ({ fileNo, pan }) =>
+export const verifyCustomerPan = ({ fileNo, pan, name, dob }) =>
   httpRequest(`/loans/${encodeURIComponent(fileNo)}/kyc/pan`, {
     method: 'POST',
     idempotent: true,
-    body: { pan },
+    body: { pan, ...(name ? { name } : {}), ...(dob ? { dob } : {}) },
   });
 
 export const sendCustomerAadhaarOtp = ({ fileNo, aadhaar }) =>

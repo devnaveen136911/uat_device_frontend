@@ -36,6 +36,20 @@ export async function verifyPan({ pan }) {
   return { ok: true, data: { pan: clean, name: 'RAMESH SHARMA', status: 'Valid', verified: true, backupUsed: isVendorSlow() } };
 }
 
+export async function verifyBusiness({ docType, number }) {
+  await mockDelay(700, 1100);
+  const tech = checkTechnicalScenario();
+  if (tech) return tech;
+  if (String(number || '').endsWith('0000')) return { ok: false, code: 'BUSINESS_NOT_FOUND', message: 'No business was found for this number. Check it and try again.' };
+  return { ok: true, data: { docType, number, name: FAKE_BUSINESS.tradeName, address: FAKE_BUSINESS.address, verified: true, practice: true } };
+}
+
+export const getKycOptions = async () => ({ ok: true, data: { ownerKyc: 'AADHAAR_OTP', udyamByPan: false } });
+export const resetOwner = async () => ({ ok: true, data: {} });
+const noDigilocker = async () => ({ ok: false, code: 'NOT_IMPLEMENTED', message: 'DigiLocker is not part of the demo.' });
+export const startDigilocker = noDigilocker;
+export const checkDigilocker = noDigilocker;
+
 export async function sendAadhaarOtp({ aadhaar }) {
   await mockDelay(isVendorSlow() ? 1600 : 600, isVendorSlow() ? 2200 : 900);
   const tech = checkTechnicalScenario();

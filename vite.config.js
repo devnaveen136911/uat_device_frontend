@@ -2,6 +2,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// /api goes to the local server, so a phone needs only one address
+const proxy = {
+  '/api': {
+    target: process.env.API_PROXY_TARGET || 'http://localhost:4000',
+    // The server sees only this laptop; the tunnel's own header would just confuse its request limits
+    configure: (p) => p.on('proxyReq', (req) => req.removeHeader('x-forwarded-for')),
+  },
+};
+
 export default defineConfig({
   plugins: [
     react(),
@@ -58,12 +67,14 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    proxy,
     // allow the HTTPS tunnel link (npx cloudflared tunnel --url http://localhost:5173) for phone testing
     allowedHosts: ['.trycloudflare.com'],
   },
   preview: {
     host: true,
     port: 4173,
+    proxy,
     allowedHosts: ['.trycloudflare.com'],
   },
 });

@@ -5,6 +5,11 @@ import * as httpAdapter from '../adapters/http/kyc.http.js';
 const adapter = isServiceMock('kyc') ? mockAdapter : httpAdapter;
 
 export const verifyGstin = (...args) => adapter.verifyGstin(...args);
+export const verifyBusiness = (...args) => adapter.verifyBusiness(...args);
+export const getKycOptions = (...args) => adapter.getKycOptions(...args);
+export const resetOwner = (...args) => adapter.resetOwner(...args);
+export const startDigilocker = (...args) => adapter.startDigilocker(...args);
+export const checkDigilocker = (...args) => adapter.checkDigilocker(...args);
 export const verifyPan = (...args) => adapter.verifyPan(...args);
 export const sendAadhaarOtp = (...args) => adapter.sendAadhaarOtp(...args);
 export const verifyAadhaarOtp = (...args) => adapter.verifyAadhaarOtp(...args);
