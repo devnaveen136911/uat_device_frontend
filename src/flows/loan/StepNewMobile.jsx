@@ -9,7 +9,6 @@ import StepRing from './StepRing.jsx';
 import LoanErrorState from './LoanErrorState.jsx';
 import * as authService from '../../services/auth.js';
 import * as loanService from '../../services/loan.js';
-import { isMockMode } from '../../config/env.js';
 import { isMobile, onlyDigits } from '../../utils/validators.js';
 import '../../components/forms.css';
 import './loan.css';
@@ -27,8 +26,15 @@ export default function StepNewMobile() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const cleanName = name.trim();
+  const nameOk = cleanName.length >= 2;
+
   const handleSendOtp = async () => {
     setError('');
+    if (!nameOk) {
+      setError('Enter the customer name (at least 2 characters).');
+      return;
+    }
     if (!isMobile(mobile)) {
       setError('Enter a valid 10-digit mobile number starting with 6–9.');
       return;
@@ -52,7 +58,7 @@ export default function StepNewMobile() {
     setBusy(true);
     const created = await loanService.createLoanFile({
       mobile,
-      customerName: name.trim() || (isMockMode ? 'Ravi Kumar Verma' : undefined),
+      customerName: cleanName,
       productId: preselectedProduct,
       verificationToken: data?.verificationToken,
     });
@@ -88,7 +94,7 @@ export default function StepNewMobile() {
           <Card className="stack">
             <div className="field">
               <label className="field-label" htmlFor="cust-name">
-                Customer name (optional)
+                Customer name *
               </label>
               <input
                 id="cust-name"
@@ -97,7 +103,11 @@ export default function StepNewMobile() {
                 placeholder="e.g. Ravi Kumar Verma"
                 value={name}
                 disabled={otpSent}
-                onChange={(e) => setName(e.target.value)}
+                required
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setError('');
+                }}
               />
             </div>
 
@@ -147,7 +157,7 @@ export default function StepNewMobile() {
               <button
                 type="button"
                 className="btn-primary"
-                disabled={busy || mobile.length !== 10 || !consent}
+                disabled={busy || !nameOk || mobile.length !== 10 || !consent}
                 onClick={handleSendOtp}
               >
                 {busy ? 'Sending OTP...' : 'Send OTP'}
