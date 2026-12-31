@@ -11,7 +11,7 @@ export default function StepAgreement() {
       slug="agreement"
       backTo="/register/activate"
       title="Dealer agreement"
-      sub="Read the agreement with Namra Finance. You will sign it with Aadhaar e-Sign next."
+      sub="Read the agreement with Arman Financial Services. You will sign it with Aadhaar e-Sign next."
       cta={{ label: 'Proceed to e-Sign', disabled: !read, onClick: () => goNext('agreement', { agreementRead: true }) }}
     >
       <AgreementDoc draft={draft} />

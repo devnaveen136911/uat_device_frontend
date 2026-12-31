@@ -77,7 +77,7 @@ export default function StepStatus() {
           <li className={s === 'UNDER_REVIEW' ? 'is-now' : s === 'REJECTED' ? 'is-bad' : 'is-done'}>
             <span className="timeline__dot">{s === 'UNDER_REVIEW' ? <Loader2 size={14} className="spin" /> : s === 'REJECTED' ? <X size={14} /> : <Check size={14} />}</span>
             <span className="timeline__text">
-              <b>Namra team review</b>
+              <b>Arman team review</b>
               <span>{s === 'UNDER_REVIEW' ? `Checking KYC, bank and shop${app.reviewEtaSec ? ` · demo approves in ${app.reviewEtaSec}s` : ''}` : 'Review complete'}</span>
             </span>
           </li>

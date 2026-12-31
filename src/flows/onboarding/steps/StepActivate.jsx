@@ -42,7 +42,7 @@ export default function StepActivate() {
         <>
           <div className="success-hero">
             <span className="success-hero__icon"><PartyPopper size={34} /></span>
-            <h2>Welcome to Namra</h2>
+            <h2>Welcome to Arman</h2>
             <p>Your retailer code</p>
           </div>
           <div className="code-box">{code}</div>

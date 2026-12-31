@@ -80,7 +80,7 @@ export default function StepLimit() {
                 </h2>
                 <p>
                   {isRejected
-                    ? 'Credit score did not meet the current Namra policy. Try again after 90 days.'
+                    ? 'Credit score did not meet the current Arman policy. Try again after 90 days.'
                     : isNtc
                       ? 'Starter limit offered with slightly higher down payment · valid 7 days'
                       : 'Max phone loan amount · valid 7 days'}
@@ -150,7 +150,7 @@ export default function StepLimit() {
           )}
 
           <p className="form-hint" style={{ textAlign: 'center' }}>
-            Limit is decided by Namra credit policy (demo rules). Retailer cannot change it.
+            Limit is decided by Arman credit policy (demo rules). Retailer cannot change it.
           </p>
         </div>
       </main>

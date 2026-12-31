@@ -113,7 +113,7 @@ export default function Menu() {
           <button type="button" className="btn-outline menu-logout" onClick={() => setDlg('logout')}>
             <LogOut size={18} /> Log out
           </button>
-          <p className="fd-foot">Namra Device Partner {APP_VERSION} · Namra Finance Ltd</p>
+          <p className="fd-foot">Arman Device Partner {APP_VERSION} · Arman Financial Services Ltd</p>
         </div>
       </main>
       <BottomNav />

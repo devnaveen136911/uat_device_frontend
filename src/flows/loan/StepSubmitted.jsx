@@ -39,7 +39,7 @@ export default function StepSubmitted() {
               <CheckCircle2 size={38} />
             </span>
             <h2>File submitted for TVR!</h2>
-            <p>Namra will call the customer shortly to verify the purchase.</p>
+            <p>Arman will call the customer shortly to verify the purchase.</p>
           </div>
 
           <div className="code-box">{file.fileNo}</div>

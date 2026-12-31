@@ -79,7 +79,7 @@ export default function StepCreditCheck() {
               ? 'Starter limit'
               : 'Select scheme',
           nextAction: isRejected ? 'Not eligible now' : 'Choose phone & scheme',
-          rejectReason: isRejected ? 'Credit score below Namra policy (demo).' : undefined,
+          rejectReason: isRejected ? 'Credit score below Arman policy (demo).' : undefined,
         });
 
         setTimeout(() => {

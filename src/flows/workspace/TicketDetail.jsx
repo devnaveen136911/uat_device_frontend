@@ -77,7 +77,7 @@ export default function TicketDetail() {
           <section className="chat" aria-label="Conversation">
             {(t.messages || []).map((m, i) => (
               <div key={i} className={`chat-msg chat-msg--${m.from}`}>
-                {m.from === 'support' && <span className="chat-msg__who">Namra support</span>}
+                {m.from === 'support' && <span className="chat-msg__who">Arman support</span>}
                 <p>{m.text}</p>
                 {m.photo && <img src={m.photo} alt="Attached" className="chat-msg__img" />}
                 <small>{formatDateTime(m.at)}</small>

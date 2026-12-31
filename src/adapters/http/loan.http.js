@@ -131,5 +131,5 @@ export const cancelLoanFile = (fileNo, reason) =>
 export const completePayout = async () => ({
   ok: false,
   code: 'STEP_NOT_ALLOWED',
-  message: 'Payout is processed by Namra HO. Refresh the file status to see the UTR.',
+  message: 'Payout is processed by Arman HO. Refresh the file status to see the UTR.',
 });

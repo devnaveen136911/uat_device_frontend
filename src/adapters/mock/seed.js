@@ -269,7 +269,7 @@ export function createSeedData() {
       { id: 'n-7', title: 'Payout credited: NDP-4799', body: 'Rs 11,999 credited via NEFT (DEMO202612220084).', read: true, at: '2026-12-22T12:20:00Z' },
       { id: 'n-8', title: 'Ticket TKT-2032 resolved', body: 'NEFT UTR confirmation shared with you.', read: true, at: '2026-12-23T13:10:00Z' },
       { id: 'n-9', title: 'Dealer agreement active', body: 'Shree Sai Mobile Point (NDP-R-1045) is active.', read: true, at: '2026-12-18T10:00:00Z' },
-      { id: 'n-10', title: 'Welcome to Namra Device Partner', body: 'Start your first customer loan in 15 simple steps.', read: true, at: '2026-12-18T09:50:00Z' },
+      { id: 'n-10', title: 'Welcome to Arman Device Partner', body: 'Start your first customer loan in 15 simple steps.', read: true, at: '2026-12-18T09:50:00Z' },
     ],
   };
 }

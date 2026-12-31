@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Download, Lock, MoreVertical, Share } from 'lucide-react';
-import NamraLogo from '../../components/NamraLogo.jsx';
+import BrandLogo from '../../components/BrandLogo.jsx';
 import { APP_VERSION } from '../../config/env.js';
 import './install-gate.css';
 
@@ -79,8 +79,8 @@ export default function InstallGate({ children }) {
       <div className="phone-frame">
         <main className="install-gate">
           <div className="install-gate__hero">
-            <NamraLogo size={88} />
-            <h1 className="install-gate__title">Namra Device Partner</h1>
+            <BrandLogo size={88} />
+            <h1 className="install-gate__title">Arman Device Partner</h1>
             <p className="install-gate__sub">Install the app to access your shop portal.</p>
           </div>
 
@@ -92,7 +92,7 @@ export default function InstallGate({ children }) {
                 </span>
                 <h2>Installed</h2>
                 <p className="install-gate__sub">
-                  Installed - open Namra Partner from your home screen.
+                  Installed - open Arman Partner from your home screen.
                 </p>
               </div>
             ) : deferredPrompt ? (
@@ -130,7 +130,7 @@ export default function InstallGate({ children }) {
 
           <footer className="install-gate__footer">
             <Lock size={13} />
-            <span>Secured by Namra Finance · {APP_VERSION}</span>
+            <span>Secured by Arman Financial Services · {APP_VERSION}</span>
           </footer>
         </main>
       </div>

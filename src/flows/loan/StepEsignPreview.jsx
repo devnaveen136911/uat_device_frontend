@@ -48,7 +48,7 @@ export default function StepEsignPreview() {
       <main className="screen-scroll with-sticky-cta">
         <div className="loan-body">
           <div className="doc-preview">
-            <h3>NAMRA FINANCE LTD.</h3>
+            <h3>ARMAN FINANCIAL SERVICES LTD.</h3>
             <p className="doc-sub">{meta.title}{isMockMode ? ' · DEMO COPY' : ''} · File {file.fileNo}</p>
 
             {meta.key === 'kfs' && (
@@ -71,7 +71,7 @@ export default function StepEsignPreview() {
                 <h4>Sanction Confirmation</h4>
                 <p>Dear <b>{file.customerName}</b>,</p>
                 <p>
-                  Namra Finance Ltd. has sanctioned a device finance loan of <b>{formatRs(file.loanAmount)}</b> for purchasing{' '}
+                  Arman Financial Services Ltd. has sanctioned a device finance loan of <b>{formatRs(file.loanAmount)}</b> for purchasing{' '}
                   <b>{file.productName}</b> from {retailerLabel}.
                 </p>
                 <ol>
@@ -86,7 +86,7 @@ export default function StepEsignPreview() {
               <>
                 <h4>Device Finance Loan Agreement</h4>
                 <p>
-                  This agreement is executed between <b>Namra Finance Ltd.</b> (Lender) and{' '}
+                  This agreement is executed between <b>Arman Financial Services Ltd.</b> (Lender) and{' '}
                   <b>{file.customerName}</b> (Borrower, Aadhaar XXXX XXXX {aadhaarLast4}).
                 </p>
                 <ol>

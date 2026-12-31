@@ -108,7 +108,7 @@ export default function StepTvr() {
               {state === 'calling'
                 ? (loanService.isLoanMock
                     ? 'Demo mode: TVR auto-approves in ~4 seconds (toggle "TVR call failed" in Demo screens to test failure).'
-                    : 'Waiting for Namra tele-verification call to complete.')
+                    : 'Waiting for Arman tele-verification call to complete.')
                 : state === 'failed'
                   ? 'You can retry TVR once the customer is available.'
                   : `Approved for NEFT disbursement to ${shopName}.`}

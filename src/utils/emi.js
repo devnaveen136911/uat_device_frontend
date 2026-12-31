@@ -1,4 +1,4 @@
-/** Reducing-balance EMI. Demo only: real pricing comes from Namra credit policy. */
+/** Reducing-balance EMI. Demo only: real pricing comes from Arman credit policy. */
 export function emiFor(principal, ratePa, months) {
   const p = Number(principal) || 0;
   const n = Number(months) || 1;

@@ -86,7 +86,7 @@ export default function ProductDetail() {
           </section>
 
           <section className="ui-card">
-            <h3 className="section-title">Namra EMI schemes</h3>
+            <h3 className="section-title">Arman EMI schemes</h3>
             <div className="scheme-table" role="table" aria-label="EMI schemes">
               <div className="scheme-row scheme-row--head" role="row">
                 <span role="columnheader">Tenure</span>

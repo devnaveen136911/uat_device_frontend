@@ -69,7 +69,7 @@ export default function ResumeChoice() {
         secondaryLabel="Cancel"
         onSecondary={() => setConfirm(false)}
       >
-        Your saved mobile, KYC, bank and shop details will be deleted. {submitted ? 'The submitted application stays with Namra.' : ''}
+        Your saved mobile, KYC, bank and shop details will be deleted. {submitted ? 'The submitted application stays with Arman.' : ''}
       </Dialog>
     </>
   );

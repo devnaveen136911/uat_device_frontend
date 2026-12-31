@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock } from 'lucide-react';
-import NamraLogo from '../../components/NamraLogo.jsx';
+import BrandLogo from '../../components/BrandLogo.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { APP_VERSION } from '../../config/env.js';
 import './system.css';
@@ -28,8 +28,8 @@ export default function Splash() {
       <div aria-hidden="true" />
 
       <section className="splash-center">
-        <NamraLogo size={96} />
-        <h1 className="splash-title">Namra Device Partner</h1>
+        <BrandLogo size={96} />
+        <h1 className="splash-title">Arman Device Partner</h1>
         <p className="splash-tagline">Phone EMI made easy for your shop</p>
 
         <div className="splash-loader">
@@ -43,7 +43,7 @@ export default function Splash() {
       <footer className="splash-footer">
         <div className="splash-footer__row">
           <Lock size={14} />
-          <span>Secured by Namra Finance</span>
+          <span>Secured by Arman Financial Services</span>
         </div>
         <span className="splash-footer__ver">{APP_VERSION}</span>
       </footer>

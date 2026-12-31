@@ -16,7 +16,7 @@ export default function StepDone() {
       <div className="success-hero">
         <span className="success-hero__icon"><CheckCircle2 size={38} /></span>
         <h2>Agreement signed</h2>
-        <p>You can now sell phones on EMI with Namra.</p>
+        <p>You can now sell phones on EMI with Arman.</p>
       </div>
       <div className="ui-card kv">
         <span>Retailer code</span><span>{draft.retailerCode}</span>

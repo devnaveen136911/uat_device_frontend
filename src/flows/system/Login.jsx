@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Phone, X } from 'lucide-react';
-import NamraLogo from '../../components/NamraLogo.jsx';
+import BrandLogo from '../../components/BrandLogo.jsx';
 import Card from '../../components/Card.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { APP_VERSION, isMockMode } from '../../config/env.js';
@@ -52,8 +52,8 @@ export default function Login() {
     <div className="login-screen">
       <main className="login-main">
         <div className="login-brand">
-          <NamraLogo size={68} />
-          <h1 className="login-brand__title">Namra Device Partner</h1>
+          <BrandLogo size={68} />
+          <h1 className="login-brand__title">Arman Device Partner</h1>
           <p className="login-brand__sub">Phone EMI made easy for your shop</p>
         </div>
 
@@ -152,7 +152,7 @@ export default function Login() {
           <Link to="/demo/system" className="login-link">Demo: system screens</Link>
         )}
         <span>{APP_VERSION}</span>
-        <span>Namra Finance Ltd</span>
+        <span>Arman Financial Services Ltd</span>
       </footer>
 
       {mpinOpen && (

@@ -64,7 +64,7 @@ export default function ShopProfile() {
                   {callNote && <span className="demo-hint">Demo: call to {r.rm.name} is simulated.</span>}
                 </section>
               )}
-              <p className="form-hint">To change shop details or bank account, raise a ticket. Changes need Namra approval.</p>
+              <p className="form-hint">To change shop details or bank account, raise a ticket. Changes need Arman approval.</p>
             </>
           )}
         </div>

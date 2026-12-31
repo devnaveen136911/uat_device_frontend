@@ -66,7 +66,7 @@ export default function StepMobile() {
 
       <label className="check-line consent-box">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        <span>I agree to Namra Finance collecting and verifying my details for shop registration, as per the Privacy Policy.</span>
+        <span>I agree to Arman Financial Services collecting and verifying my details for shop registration, as per the Privacy Policy.</span>
       </label>
 
       {verified && <Notice tone="success">Mobile number verified.</Notice>}

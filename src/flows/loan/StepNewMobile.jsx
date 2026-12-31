@@ -147,7 +147,7 @@ export default function StepNewMobile() {
                 }}
               />
               <span>
-                Customer agrees to Namra Finance verifying mobile, KYC and checking credit eligibility for this phone loan.
+                Customer agrees to Arman Financial Services verifying mobile, KYC and checking credit eligibility for this phone loan.
               </span>
             </label>
 

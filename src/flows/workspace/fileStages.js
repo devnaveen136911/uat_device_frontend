@@ -6,7 +6,7 @@ export const STAGES = [
   { from: 5, to: 5, title: 'Phone & EMI plan', done: 'Phone and scheme selected' },
   { from: 6, to: 7, title: 'IMEI & e-Sign', done: 'IMEI matched, documents signed' },
   { from: 8, to: 9, title: 'Mandate & device lock', done: 'Auto-debit and lock active' },
-  { from: 10, to: 13, title: 'Documents & submit', done: 'Submitted to Namra' },
+  { from: 10, to: 13, title: 'Documents & submit', done: 'Submitted to Arman' },
   { from: 14, to: 15, title: 'TVR & payout', done: 'Verified and paid' },
 ];
 

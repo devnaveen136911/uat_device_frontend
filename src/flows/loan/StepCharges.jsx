@@ -80,7 +80,7 @@ export default function StepCharges() {
           </Card>
 
           <Notice tone="info">
-            Namra will disburse <b>{formatRs(file.loanAmount || 0)}</b> to your shop bank account after TVR approval.
+            Arman will disburse <b>{formatRs(file.loanAmount || 0)}</b> to your shop bank account after TVR approval.
           </Notice>
 
           <Card>

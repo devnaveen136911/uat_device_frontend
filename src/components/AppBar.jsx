@@ -1,6 +1,6 @@
 import { ArrowLeft, Bell, PlayCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import NamraLogo from './NamraLogo.jsx';
+import BrandLogo from './BrandLogo.jsx';
 
 export default function AppBar({
   title,
@@ -39,7 +39,7 @@ export default function AppBar({
               <ArrowLeft size={22} />
             </button>
           )}
-          {showLogo && <NamraLogo size={40} />}
+          {showLogo && <BrandLogo size={40} />}
           <div className="appbar__titles">
             <h1 className="appbar__title">{title}</h1>
             {badge && (

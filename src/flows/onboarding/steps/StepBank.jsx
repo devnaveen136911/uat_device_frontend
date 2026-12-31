@@ -100,7 +100,7 @@ export default function StepBank() {
               ['Name match', `${result.nameMatchScore}%`],
             ]}
           />
-          {result.nameMatchScore < 80 && <Notice tone="warn">The name at the bank is different from the holder name. Namra will check this before approval.</Notice>}
+          {result.nameMatchScore < 80 && <Notice tone="warn">The name at the bank is different from the holder name. Arman will check this before approval.</Notice>}
           <Notice tone="warn">Payouts go only to this account. Changing it later needs approval.</Notice>
           <button type="button" className="link-btn" onClick={() => setResult(null)}>Use a different account</button>
         </>

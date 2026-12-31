@@ -92,7 +92,7 @@ const EXTRA_FILES = [
     status: 'rejected',
     statusLabel: 'Credit rejected',
     nextAction: 'Not eligible now',
-    rejectReason: 'Credit score below the Namra policy (demo).',
+    rejectReason: 'Credit score below the Arman policy (demo).',
     creditScore: 612,
     approvedLimit: 0,
     createdAt: ago(12500),

@@ -70,7 +70,7 @@ export default function Products() {
           </div>
 
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <span className="form-hint">{shown.length} phone{shown.length === 1 ? '' : 's'} · prices updated by Namra</span>
+            <span className="form-hint">{shown.length} phone{shown.length === 1 ? '' : 's'} · prices updated by Arman</span>
             <select className="input sort-select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort">
               {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>

@@ -16,10 +16,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/nmr-logo.jpeg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'],
+      includeAssets: ['icons/arman-logo.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'],
       manifest: {
-        name: 'Namra Device Partner',
-        short_name: 'Namra Partner',
+        name: 'Arman Device Partner',
+        short_name: 'Arman Partner',
         description: 'Phone EMI made easy for your shop',
         theme_color: '#D7261E',
         background_color: '#F6F6F7',

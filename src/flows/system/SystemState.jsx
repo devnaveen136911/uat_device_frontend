@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { CloudOff, Download, ServerCrash, Wrench } from 'lucide-react';
-import NamraLogo from '../../components/NamraLogo.jsx';
+import BrandLogo from '../../components/BrandLogo.jsx';
 import { APP_VERSION } from '../../config/env.js';
 import './system.css';
 
@@ -14,7 +14,7 @@ const KINDS = {
   update: {
     icon: Download,
     title: 'Update required',
-    text: 'A new version of Namra Device Partner is ready with important security fixes. Update to continue.',
+    text: 'A new version of Arman Device Partner is ready with important security fixes. Update to continue.',
     primary: 'Update now',
   },
   busy: {
@@ -39,7 +39,7 @@ export default function SystemState({ kind = 'maintenance', onPrimary }) {
   const primary = onPrimary || (() => (kind === 'update' ? window.location.reload() : navigate(-1)));
   return (
     <main className="sys-state">
-      <NamraLogo size={48} />
+      <BrandLogo size={48} />
       <div className="sys-state__center">
         <span className="sys-state__icon"><Icon size={34} /></span>
         <h1>{k.title}</h1>

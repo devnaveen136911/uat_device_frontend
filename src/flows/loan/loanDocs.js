@@ -25,12 +25,12 @@ export function buildDocText(docKey, file, retailer) {
   const foot = isMockMode ? '\n\nNote: Sample document for PWA prototype.' : '';
 
   if (docKey === 'kfs') {
-    return `NAMRA FINANCE LTD. - KEY FACT STATEMENT${tag}\n\nFile No: ${file.fileNo}\nBorrower: ${name}\nDevice: ${device} (IMEI: ${imei})\nPhone Price: ${price}\nDown Payment: ${down}\nLoan Amount: ${loan}\nTenure: ${months} months\nEMI: ${emi} / month\nProcessing Fee: ${fee} + GST ${gst}\nTotal Repayable: ${formatRs((file.emiAmount || 0) * months)}${foot}`;
+    return `ARMAN FINANCIAL SERVICES LTD. - KEY FACT STATEMENT${tag}\n\nFile No: ${file.fileNo}\nBorrower: ${name}\nDevice: ${device} (IMEI: ${imei})\nPhone Price: ${price}\nDown Payment: ${down}\nLoan Amount: ${loan}\nTenure: ${months} months\nEMI: ${emi} / month\nProcessing Fee: ${fee} + GST ${gst}\nTotal Repayable: ${formatRs((file.emiAmount || 0) * months)}${foot}`;
   }
   if (docKey === 'sanction') {
-    return `NAMRA FINANCE LTD. - SANCTION LETTER${tag}\n\nDear ${name},\nWe are pleased to sanction a device finance loan for ${device} under file ${file.fileNo}.\n\nSanctioned Loan: ${loan}\nMonthly EMI: ${emi} x ${months} months\nAuto-debit due on the 21st of each month.${foot}`;
+    return `ARMAN FINANCIAL SERVICES LTD. - SANCTION LETTER${tag}\n\nDear ${name},\nWe are pleased to sanction a device finance loan for ${device} under file ${file.fileNo}.\n\nSanctioned Loan: ${loan}\nMonthly EMI: ${emi} x ${months} months\nAuto-debit due on the 21st of each month.${foot}`;
   }
-  return `NAMRA FINANCE LTD. - LOAN AGREEMENT${tag}\n\nFile No: ${file.fileNo}\nBorrower: ${name} (${file.mobileMasked})\nRetailer: ${retailerLabel}\nDevice: ${device}\nIMEI 1: ${imei}\nLoan Amount: ${loan}\nRepayment: ${emi} x ${months} months\nDevice lock enrolment remains active until full closure.${foot}`;
+  return `ARMAN FINANCIAL SERVICES LTD. - LOAN AGREEMENT${tag}\n\nFile No: ${file.fileNo}\nBorrower: ${name} (${file.mobileMasked})\nRetailer: ${retailerLabel}\nDevice: ${device}\nIMEI 1: ${imei}\nLoan Amount: ${loan}\nRepayment: ${emi} x ${months} months\nDevice lock enrolment remains active until full closure.${foot}`;
 }
 
 export function downloadDoc(docKey, file, retailer) {

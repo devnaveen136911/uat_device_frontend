@@ -27,7 +27,7 @@ export async function checkLockStatus() {
     data: {
       stage: 'ENROLLED',
       enrolledAt: new Date().toISOString(),
-      policy: 'Namra EMI Lock v2 (demo)',
+      policy: 'Arman EMI Lock v2 (demo)',
     },
   };
 }

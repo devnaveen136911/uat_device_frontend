@@ -46,7 +46,7 @@ export default function StepCreditConsent() {
         <div className="loan-body">
           <div className="loan-head">
             <h2>Check credit eligibility</h2>
-            <p>Ask the customer to confirm consent so Namra can pull their credit report (soft check).</p>
+            <p>Ask the customer to confirm consent so Arman can pull their credit report (soft check).</p>
           </div>
 
           <Notice tone="info">
@@ -95,7 +95,7 @@ export default function StepCreditConsent() {
                 onChange={(e) => setConsent(e.target.checked)}
               />
               <span>
-                I authorise Namra Finance Ltd. to fetch my credit report from CRIF High Mark / CIBIL to check my phone EMI limit.
+                I authorise Arman Financial Services Ltd. to fetch my credit report from CRIF High Mark / CIBIL to check my phone EMI limit.
               </span>
             </label>
 
