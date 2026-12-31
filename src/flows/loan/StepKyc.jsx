@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import AppBar from '../../components/AppBar.jsx';
 import AadhaarInput from '../../components/AadhaarInput.jsx';
 import Card from '../../components/Card.jsx';
@@ -11,12 +12,19 @@ import StickyCta from '../../components/StickyCta.jsx';
 import StepRing from './StepRing.jsx';
 import LoanErrorState from './LoanErrorState.jsx';
 import { useLoan } from './LoanContext.jsx';
+import { endKycTrip, getKycTrip, leaveForKyc } from '../onboarding/kycTrip.js';
 import * as loanService from '../../services/loan.js';
 import { isAadhaar, isPan, upper } from '../../utils/validators.js';
+import '../onboarding/onboarding.css';
+
+function getLoanTrip(fileNo) {
+  const t = getKycTrip();
+  return t && t.flow === 'loan' && t.fileNo === fileNo ? t : null;
+}
 
 export default function StepKyc() {
   const navigate = useNavigate();
-  const { file, updateFile } = useLoan();
+  const { file, updateFile, reload } = useLoan();
 
   const [pan, setPan] = useState(file.pan || '');
   const [panData, setPanData] = useState(
@@ -26,6 +34,11 @@ export default function StepKyc() {
   const [panBusy, setPanBusy] = useState(false);
   const [askDetails, setAskDetails] = useState(false);
   const [details, setDetails] = useState({ name: file.customerName || '', dob: '' });
+
+  const [method, setMethod] = useState(loanService.isLoanMock ? 'AADHAAR_OTP' : 'LOADING'); // LOADING | ERROR | DIGILOCKER | AADHAAR_OTP
+  const [healthError, setHealthError] = useState(null);
+  const [handover, setHandover] = useState(() => (getLoanTrip(file.fileNo) && !file.aadhaarVerified ? 'back' : '')); // '' | 'leaving' | 'back'
+  const checked = useRef(false);
 
   const [aadhaar, setAadhaar] = useState('');
   const [aadhaarSent, setAadhaarSent] = useState(false);
@@ -42,6 +55,105 @@ export default function StepKyc() {
   );
   const [aadhaarError, setAadhaarError] = useState('');
   const [aadhaarBusy, setAadhaarBusy] = useState(false);
+
+  const loadKycMethod = useCallback(async () => {
+    if (loanService.isLoanMock) {
+      setMethod('AADHAAR_OTP');
+      return;
+    }
+    setMethod('LOADING');
+    setHealthError(null);
+    const res = await loanService.getHealth();
+    if (!res.ok) {
+      setHealthError(res);
+      setMethod('ERROR');
+      return;
+    }
+    setMethod(res.data?.kycModes?.digilocker === 'real' ? 'DIGILOCKER' : 'AADHAAR_OTP');
+  }, []);
+
+  useEffect(() => {
+    loadKycMethod();
+  }, [loadKycMethod]);
+
+  useEffect(() => {
+    if (file.aadhaarVerified) {
+      setAadhaarLast4(file.aadhaarLast4 || '');
+      setAadhaarData({
+        name: file.customerName,
+        dob: file.dob || '14/05/1994',
+        address: file.address || '12, Demo Nagar, Satellite, Ahmedabad 380015',
+      });
+    }
+  }, [file.aadhaarVerified, file.aadhaarLast4, file.customerName, file.dob, file.address]);
+
+  const startDigilocker = async () => {
+    if (!panData) return;
+    setHandover('leaving');
+    setAadhaarBusy(true);
+    setAadhaarError('');
+    const res = await loanService.startCustomerDigilocker({ fileNo: file.fileNo });
+    setAadhaarBusy(false);
+    if (!res.ok || !/^https:\/\//.test(res.data?.consentUrl || '')) {
+      setHandover('');
+      setAadhaarError(res.ok ? 'DigiLocker could not be opened. Please try again.' : res);
+      return;
+    }
+    if (!leaveForKyc({ kycSessionId: res.data.kycSessionId, url: res.data.consentUrl, flow: 'loan', fileNo: file.fileNo })) {
+      setHandover('');
+      setAadhaarError('This phone does not let the app save its place. Turn off private browsing and try again.');
+      return;
+    }
+    setAadhaarBusy(true); // until the DigiLocker page takes over
+  };
+
+  /** After coming back our server asks for the result; what the page said is never trusted. */
+  const checkDigilocker = async ({ kycSessionId: id, finished }) => {
+    endKycTrip();
+    setAadhaarBusy(true);
+    setAadhaarError('');
+    let res;
+    for (let i = 0; i < (finished ? 5 : 1); i += 1) {
+      if (i) await new Promise((done) => setTimeout(done, 2500));
+      res = await loanService.checkCustomerDigilocker({ fileNo: file.fileNo, kycSessionId: id });
+      if (!res.ok || res.data?.status === 'DONE') break;
+    }
+    setAadhaarBusy(false);
+    if (res.ok && res.data?.status === 'DONE') {
+      await reload();
+      setHandover('');
+      return;
+    }
+    setHandover('');
+    if (!res.ok) {
+      setAadhaarError(res);
+      return;
+    }
+    setAadhaarError(
+      finished
+        ? 'The details have not arrived yet. Please verify with DigiLocker again.'
+        : 'DigiLocker was not finished. Tap the button to start again.',
+    );
+  };
+
+  useEffect(() => {
+    const trip = getLoanTrip(file.fileNo);
+    if (trip && !aadhaarData && !checked.current) {
+      checked.current = true;
+      checkDigilocker(trip);
+    }
+    // The phone's Back button can show this screen again exactly as it was left
+    const onShow = (event) => {
+      if (!event.persisted) return;
+      endKycTrip();
+      setAadhaarBusy(false);
+      setHandover('');
+      setAadhaarError('DigiLocker was not finished. Tap the button to start again.');
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleVerifyPan = async () => {
     setPanError('');
@@ -110,6 +222,20 @@ export default function StepKyc() {
     navigate(`/loan/${file.fileNo}/selfie`);
   };
 
+  if (handover) {
+    return (
+      <main className="handover" role="status" aria-live="polite">
+        <span className="handover__icon"><Loader2 size={34} className="spin" /></span>
+        <h2>{handover === 'leaving' ? 'Opening DigiLocker' : 'Getting your details'}</h2>
+        <p>
+          {handover === 'leaving'
+            ? 'This screen changes to DigiLocker, the government page. Enter the customer’s Aadhaar number and OTP there. You are then brought back here automatically.'
+            : 'This can take a few seconds.'}
+        </p>
+      </main>
+    );
+  }
+
   return (
     <>
       <AppBar
@@ -124,7 +250,7 @@ export default function StepKyc() {
         <div className="loan-body">
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <div className="loan-head">
-              <h2>PAN & Aadhaar OTP</h2>
+              <h2>{method === 'DIGILOCKER' ? 'PAN & DigiLocker' : 'PAN & Aadhaar OTP'}</h2>
               <p>Verify identity. Only the last 4 digits of Aadhaar are stored.</p>
             </div>
             <span className="file-pill">{file.fileNo}</span>
@@ -179,10 +305,56 @@ export default function StepKyc() {
 
           {/* Aadhaar Card */}
           <Card className="stack">
-            <h3 className="section-title" style={{ margin: 0 }}>2. Aadhaar OTP</h3>
+            <h3 className="section-title" style={{ margin: 0 }}>
+              {method === 'DIGILOCKER' ? '2. Aadhaar via DigiLocker' : '2. Aadhaar OTP'}
+            </h3>
             {!aadhaarData ? (
               <>
-                {!aadhaarSent ? (
+                {method === 'LOADING' && (
+                  <p className="form-hint"><Loader2 size={14} className="spin" /> Checking verification method...</p>
+                )}
+                {method === 'ERROR' && (
+                  <div className="stack">
+                    {healthError && (
+                      <LoanErrorState
+                        error={healthError}
+                        onRetry={loadKycMethod}
+                        onClear={() => setHealthError(null)}
+                      />
+                    )}
+                    {!['SERVICE_BUSY', 'VENDOR_UNAVAILABLE', 'SESSION_EXPIRED'].includes(healthError?.code) && (
+                      <button type="button" className="btn-outline" onClick={loadKycMethod}>
+                        Retry
+                      </button>
+                    )}
+                  </div>
+                )}
+                {method === 'DIGILOCKER' && (
+                  <div className="stack">
+                    <Notice tone="info">
+                      Name, date of birth and address come from the customer’s Aadhaar in DigiLocker. You do not type them. DigiLocker opens in this screen and brings you back here.
+                    </Notice>
+                    {!panData && (
+                      <p className="form-hint">Verify the customer’s PAN first to enable DigiLocker.</p>
+                    )}
+                    {aadhaarError && (
+                      <LoanErrorState
+                        error={aadhaarError}
+                        onRetry={panData ? startDigilocker : undefined}
+                        onClear={() => setAadhaarError('')}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      disabled={aadhaarBusy || !panData}
+                      onClick={startDigilocker}
+                    >
+                      {aadhaarBusy ? 'Please wait...' : 'Verify with DigiLocker'}
+                    </button>
+                  </div>
+                )}
+                {method === 'AADHAAR_OTP' && (!aadhaarSent ? (
                   <>
                     <div className="field">
                       <label className="field-label" htmlFor="cust-aadhaar">Aadhaar number *</label>
@@ -229,7 +401,7 @@ export default function StepKyc() {
                       Change Aadhaar number
                     </button>
                   </div>
-                )}
+                ))}
               </>
             ) : (
               <VerifiedRows

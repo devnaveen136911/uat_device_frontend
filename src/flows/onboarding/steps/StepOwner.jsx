@@ -30,7 +30,10 @@ export default function StepOwner() {
   const [method, setMethod] = useState(isMockMode ? 'AADHAAR_OTP' : null);
   const [panIssue, setPanIssue] = useState(null); // { text, blocks }
   // Our own screen before leaving for DigiLocker and after coming back, so the change is not sudden
-  const [handover, setHandover] = useState(() => (getKycTrip() && !o.verified ? 'back' : '')); // '' | 'leaving' | 'back'
+  const [handover, setHandover] = useState(() => {
+    const t = getKycTrip();
+    return t && t.flow !== 'loan' && !o.verified ? 'back' : '';
+  }); // '' | 'leaving' | 'back'
   const checked = useRef(false);
 
   useEffect(() => {
@@ -103,7 +106,7 @@ export default function StepOwner() {
 
   useEffect(() => {
     const trip = getKycTrip();
-    if (trip && !owner && !checked.current) {
+    if (trip && trip.flow !== 'loan' && !owner && !checked.current) {
       checked.current = true;
       checkDigilocker(trip);
     }

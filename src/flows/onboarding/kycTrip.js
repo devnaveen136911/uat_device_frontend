@@ -7,15 +7,26 @@ import { getOnboardingToken, setOnboardingToken } from '../../adapters/http/clie
 
 const KEY = 'ndp_kyc_trip';
 const MAX_AGE_MS = 30 * 60 * 1000;
+const FILE_NO_RE = /^[A-Z]{2,6}-\d{3,12}$/;
 export const RETURN_PATH = '/kyc-return';
 
-let trip = null; // { kycSessionId, finished } after coming back
+let trip = null; // { flow, fileNo?, kycSessionId, finished } after coming back
 
-export function leaveForKyc({ kycSessionId, url }) {
+export function leaveForKyc({ kycSessionId, url, flow = 'onboarding', fileNo }) {
+  if (!kycSessionId || !url) return false;
+  let payload;
+  if (flow === 'loan') {
+    const cleanFileNo = String(fileNo || '').trim();
+    if (!FILE_NO_RE.test(cleanFileNo)) return false;
+    // Never keep any token, Aadhaar number or customer detail for a loan trip; refresh cookie restores retailer login.
+    payload = { flow: 'loan', fileNo: cleanFileNo, kycSessionId, at: Date.now() };
+  } else {
+    payload = { flow: 'onboarding', kycSessionId, token: getOnboardingToken(), at: Date.now() };
+  }
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ kycSessionId, token: getOnboardingToken(), at: Date.now() }));
+    sessionStorage.setItem(KEY, JSON.stringify(payload));
   } catch {
-    return false; // without it the owner would have to start again, so do not leave
+    return false; // without it the user would have to start again, so do not leave
   }
   window.location.assign(url);
   return true;
@@ -32,10 +43,26 @@ export function comeBackFromKyc() {
   } catch {
     saved = null;
   }
+  if (saved?.flow === 'loan') {
+    const validFileNo = typeof saved.fileNo === 'string' && FILE_NO_RE.test(saved.fileNo);
+    const usable = validFileNo && saved.kycSessionId && Date.now() - saved.at < MAX_AGE_MS;
+    if (usable) {
+      trip = {
+        flow: 'loan',
+        fileNo: saved.fileNo,
+        kycSessionId: saved.kycSessionId,
+        finished: onReturnPage && (!status || status === 'success'),
+      };
+    }
+    if (usable || onReturnPage) {
+      window.history.replaceState(null, '', usable ? `/loan/${encodeURIComponent(saved.fileNo)}/kyc` : '/files');
+    }
+    return;
+  }
   const usable = saved?.token && saved.kycSessionId && Date.now() - saved.at < MAX_AGE_MS;
   if (usable) {
     setOnboardingToken(saved.token);
-    trip = { kycSessionId: saved.kycSessionId, finished: onReturnPage && (!status || status === 'success') };
+    trip = { flow: 'onboarding', kycSessionId: saved.kycSessionId, finished: onReturnPage && (!status || status === 'success') };
   }
   if (usable || onReturnPage) window.history.replaceState(null, '', usable ? '/register/owner' : '/register');
 }

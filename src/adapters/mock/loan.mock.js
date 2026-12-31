@@ -106,6 +106,18 @@ export async function sendCustomerAadhaarOtp({ aadhaar }) {
   };
 }
 
+export async function getHealth() {
+  return { ok: true, data: { kycModes: { digilocker: 'fake' } } };
+}
+
+export async function startCustomerDigilocker() {
+  return { ok: false, code: 'STEP_NOT_ALLOWED', message: 'Use Aadhaar OTP in demo mode.' };
+}
+
+export async function checkCustomerDigilocker() {
+  return { ok: false, code: 'STEP_NOT_ALLOWED', message: 'Use Aadhaar OTP in demo mode.' };
+}
+
 export async function verifyCustomerAadhaarOtp({ otp }) {
   await mockDelay(isVendorSlow() ? 1500 : 550, isVendorSlow() ? 2100 : 850);
   const tech = checkTechnicalScenario();

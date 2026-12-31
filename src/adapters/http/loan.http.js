@@ -67,6 +67,21 @@ export const sendCustomerAadhaarOtp = ({ fileNo, aadhaar }) =>
     body: { aadhaar },
   });
 
+export const getHealth = () =>
+  httpRequest('/health', { method: 'GET', auth: false });
+
+export const startCustomerDigilocker = ({ fileNo }) =>
+  httpRequest(`/loans/${encodeURIComponent(fileNo)}/kyc/digilocker`, {
+    method: 'POST',
+    idempotent: true,
+    body: { redirectUrl: `${window.location.origin}/kyc-return` },
+  });
+
+export const checkCustomerDigilocker = ({ fileNo, kycSessionId }) =>
+  httpRequest(`/loans/${encodeURIComponent(fileNo)}/kyc/digilocker/${encodeURIComponent(kycSessionId)}`, {
+    method: 'GET',
+  });
+
 export const verifyCustomerAadhaarOtp = ({ fileNo, kycSessionId, sessionId, otp }) =>
   httpRequest(`/loans/${encodeURIComponent(fileNo)}/kyc/aadhaar/verify`, {
     method: 'POST',

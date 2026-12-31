@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import * as loanService from '../../services/loan.js';
 import AppBar from '../../components/AppBar.jsx';
 import Notice from '../../components/Notice.jsx';
@@ -11,14 +11,17 @@ export function LoanProvider({ children }) {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(Boolean(fileNo));
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
 
   const load = useCallback(async () => {
     if (!fileNo) return;
     setLoading(true);
     setError('');
+    setErrorCode('');
     const res = await loanService.getLoanFile(fileNo);
     if (!res.ok) {
       setError(res.message || 'Customer file not found.');
+      setErrorCode(res.code || '');
       setFile(null);
     } else {
       setFile(res.data);
@@ -51,6 +54,10 @@ export function LoanProvider({ children }) {
         </main>
       </>
     );
+  }
+
+  if (!loading && errorCode === 'SESSION_EXPIRED') {
+    return <Navigate to="/login" replace />;
   }
 
   if (error || !file) {
