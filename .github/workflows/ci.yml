@@ -20,3 +20,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+
+  deploy-uat:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, uat]
+    timeout-minutes: 20
+    steps:
+      - shell: powershell
+        run: C:\apps\services\deploy\request.ps1 -Repo pwa -Sha '${{ github.sha }}' -Run '${{ github.run_id }}-${{ github.run_attempt }}'
