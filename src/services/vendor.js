@@ -13,4 +13,5 @@ export const getApplicationStatus = (...args) => adapter.getApplicationStatus(..
 export const resubmitApplication = (...args) => adapter.resubmitApplication(...args);
 export const activateAccount = (...args) => adapter.activateAccount(...args);
 export const sendAgreementOtp = (...args) => adapter.sendAgreementOtp(...args);
+export const checkAgreement = (...args) => adapter.checkAgreement?.(...args) ?? Promise.resolve({ ok: true, data: { status: 'PENDING' } });
 export const signAgreement = (...args) => adapter.signAgreement(...args);

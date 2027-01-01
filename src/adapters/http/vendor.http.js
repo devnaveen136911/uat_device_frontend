@@ -70,12 +70,23 @@ export const activateAccount = ({ mpin, deviceId = 'pwa-web' }) =>
     idempotent: true,
     body: { mpin, deviceId },
   });
+/** Real e-Sign answers with signUrl (Digio's page); practice mode answers with an OTP session. */
 export const sendAgreementOtp = () =>
   httpRequest('/onboarding/agreement/esign', {
     method: 'POST',
     onboarding: true,
     idempotent: true,
+    body: { redirectUrl: `${window.location.origin}/kyc-return` },
   });
+/** Asks our server, which asks Digio. What the returning page says is never trusted. */
+export async function checkAgreement({ esignSessionId }) {
+  const res = await httpRequest(`/onboarding/agreement/esign/${encodeURIComponent(esignSessionId)}`, {
+    method: 'GET',
+    onboarding: true,
+    timeoutMs: 45000, // the signed PDF is fetched in the same call
+  });
+  return keepLogin(res);
+}
 export async function signAgreement({ esignSessionId, otp }) {
   const res = await httpRequest('/onboarding/agreement/esign/verify', {
     method: 'POST',
@@ -83,6 +94,10 @@ export async function signAgreement({ esignSessionId, otp }) {
     idempotent: true,
     body: { esignSessionId, otp },
   });
+  return keepLogin(res);
+}
+
+function keepLogin(res) {
   if (res.ok && res.data?.accessToken) {
     setAccessToken(res.data.accessToken);
     clearOnboardingToken();

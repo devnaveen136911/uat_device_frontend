@@ -1,5 +1,5 @@
 /**
- * DigiLocker opens in the app's own window, so the app is closed for a moment and started again when the owner comes back.
+ * DigiLocker and Digio's e-Sign page open in the app's own window, so the app is closed for a moment and started again when the owner comes back.
  * The registration session normally lives only in memory. For this one trip it is kept in sessionStorage (this window only) and
  * removed as soon as the app is back.
  */
@@ -12,6 +12,9 @@ export const RETURN_PATH = '/kyc-return';
 
 let trip = null; // { flow, fileNo?, kycSessionId, finished } after coming back
 
+/** The registration screen each trip comes back to. */
+const REGISTER_PAGE = { onboarding: '/register/owner', agreement: '/register/esign' };
+
 export function leaveForKyc({ kycSessionId, url, flow = 'onboarding', fileNo }) {
   if (!kycSessionId || !url) return false;
   let payload;
@@ -21,7 +24,7 @@ export function leaveForKyc({ kycSessionId, url, flow = 'onboarding', fileNo }) 
     // Never keep any token, Aadhaar number or customer detail for a loan trip; refresh cookie restores retailer login.
     payload = { flow: 'loan', fileNo: cleanFileNo, kycSessionId, at: Date.now() };
   } else {
-    payload = { flow: 'onboarding', kycSessionId, token: getOnboardingToken(), at: Date.now() };
+    payload = { flow: REGISTER_PAGE[flow] ? flow : 'onboarding', kycSessionId, token: getOnboardingToken(), at: Date.now() };
   }
   try {
     sessionStorage.setItem(KEY, JSON.stringify(payload));
@@ -62,9 +65,9 @@ export function comeBackFromKyc() {
   const usable = saved?.token && saved.kycSessionId && Date.now() - saved.at < MAX_AGE_MS;
   if (usable) {
     setOnboardingToken(saved.token);
-    trip = { flow: 'onboarding', kycSessionId: saved.kycSessionId, finished: onReturnPage && (!status || status === 'success') };
+    trip = { flow: REGISTER_PAGE[saved.flow] ? saved.flow : 'onboarding', kycSessionId: saved.kycSessionId, finished: onReturnPage && (!status || status === 'success') };
   }
-  if (usable || onReturnPage) window.history.replaceState(null, '', usable ? '/register/owner' : '/register');
+  if (usable || onReturnPage) window.history.replaceState(null, '', usable ? REGISTER_PAGE[trip.flow] : '/register');
 }
 
 export const getKycTrip = () => trip;

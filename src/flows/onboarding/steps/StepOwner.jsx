@@ -32,7 +32,7 @@ export default function StepOwner() {
   // Our own screen before leaving for DigiLocker and after coming back, so the change is not sudden
   const [handover, setHandover] = useState(() => {
     const t = getKycTrip();
-    return t && t.flow !== 'loan' && !o.verified ? 'back' : '';
+    return t && t.flow === 'onboarding' && !o.verified ? 'back' : '';
   }); // '' | 'leaving' | 'back'
   const checked = useRef(false);
 
@@ -106,7 +106,7 @@ export default function StepOwner() {
 
   useEffect(() => {
     const trip = getKycTrip();
-    if (trip && trip.flow !== 'loan' && !owner && !checked.current) {
+    if (trip && trip.flow === 'onboarding' && !owner && !checked.current) {
       checked.current = true;
       checkDigilocker(trip);
     }
