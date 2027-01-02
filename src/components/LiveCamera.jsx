@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff, Eye, Loader2, RefreshCw, X } from 'lucide-react';
+import { findFaces, judgeFace, loadFaceFinder } from '../utils/faceCheck.js';
 import './camera.css';
 
 const LIVENESS_STEPS = [
@@ -8,6 +9,11 @@ const LIVENESS_STEPS = [
   { text: 'Turn your head slightly left', ms: 1100 },
   { text: 'Hold still...', ms: 700 },
 ];
+
+// Selfie: the face must stay right this long before the photo is taken by itself
+const HOLD_MS = 900;
+// After this long without a photo, the button works without the face check
+const MANUAL_AFTER_MS = 12000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -51,6 +57,7 @@ function cameraError(err) {
 /**
  * Full-screen live camera. Photos can ONLY be taken live here: there is no file picker and no gallery.
  * Props: facing 'user' | 'environment', title, guide 'circle' | 'rect', liveness (selfie check),
+ * A selfie is taken by itself when the face is right inside the circle; the button stays as a backup.
  * withLocation (attach GPS), onCapture(photo), onClose().
  */
 export default function LiveCamera({ facing = 'environment', title, guide = 'rect', liveness = false, withLocation = false, onCapture, onClose }) {
@@ -59,6 +66,9 @@ export default function LiveCamera({ facing = 'environment', title, guide = 'rec
   const [state, setState] = useState('starting'); // starting | ready | checking | saving | error
   const [error, setError] = useState(null);
   const [prompt, setPrompt] = useState('');
+  const [face, setFace] = useState(null); // selfie only: the last answer of judgeFace
+  const [manual, setManual] = useState(false); // the face check cannot help, so the button takes the photo
+  const captureRef = useRef(null);
 
   const stop = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -112,9 +122,9 @@ export default function LiveCamera({ facing = 'environment', title, guide = 'rec
     return c.toDataURL('image/jpeg', 0.72);
   };
 
-  const capture = async () => {
+  const capture = async (faceOk = false) => {
     if (state !== 'ready') return;
-    if (liveness) {
+    if (liveness && !faceOk) {
       setState('checking');
       for (const s of LIVENESS_STEPS) {
         setPrompt(s.text);
@@ -140,10 +150,71 @@ export default function LiveCamera({ facing = 'environment', title, guide = 'rec
     });
   };
 
+  captureRef.current = capture;
+
+  // Selfie: watch the face and take the photo when it stays right
+  useEffect(() => {
+    if (!liveness || state !== 'ready') return undefined;
+    let stopped = false;
+    setFace(null);
+    setManual(false);
+    const backup = setTimeout(() => setManual(true), MANUAL_AFTER_MS);
+    (async () => {
+      let finder;
+      try {
+        finder = await loadFaceFinder();
+      } catch {
+        if (!stopped) setManual(true);
+        return;
+      }
+      let since = 0;
+      let last = null;
+      let failures = 0;
+      while (!stopped) {
+        let seen = null;
+        try {
+          seen = videoRef.current && (await findFaces(finder, videoRef.current));
+          failures = 0;
+        } catch {
+          failures += 1;
+          if (failures >= 5) {
+            if (!stopped) setManual(true);
+            return;
+          }
+        }
+        if (stopped) return;
+        if (seen) {
+          let now = judgeFace(seen);
+          const at = seen.faces[0];
+          const moved = now.ok && last && Math.hypot(at.x - last.x, at.y - last.y) > 0.04;
+          last = now.ok ? at : null;
+          if (moved) now = { ok: false, found: true, text: 'Hold still...' };
+          if (!now.ok) since = 0;
+          else if (!since) since = performance.now();
+          setFace((old) => (old && old.ok === now.ok && old.found === now.found && old.text === now.text ? old : now));
+          if (since && performance.now() - since >= HOLD_MS) {
+            captureRef.current(true);
+            return;
+          }
+        }
+        await sleep(100);
+      }
+    })();
+    return () => {
+      stopped = true;
+      clearTimeout(backup);
+    };
+  }, [liveness, state]);
+
   const close = () => {
     stop();
     onClose();
   };
+
+  const faceOk = liveness && Boolean(face?.ok);
+  let guideState = '';
+  if (liveness && state === 'saving') guideState = ' is-ok';
+  else if (liveness && state === 'ready' && face?.found) guideState = face.ok ? ' is-ok' : ' is-wrong';
 
   return (
     <div className="cam-sheet" role="dialog" aria-modal="true" aria-label={title}>
@@ -164,13 +235,18 @@ export default function LiveCamera({ facing = 'environment', title, guide = 'rec
             muted
             autoPlay
           />
-          {state !== 'error' && <div className={`cam-guide cam-guide--${guide}`} aria-hidden="true" />}
+          {state !== 'error' && <div className={`cam-guide cam-guide--${guide}${guideState}`} aria-hidden="true" />}
           {state === 'starting' && (
             <div className="cam-msg"><Loader2 size={26} className="spin" /> Starting camera...</div>
           )}
           {(state === 'checking' || state === 'saving') && (
             <div className="cam-prompt" role="status">
               {state === 'saving' ? 'Saving photo...' : <><Eye size={18} /> {prompt}</>}
+            </div>
+          )}
+          {liveness && state === 'ready' && (
+            <div className={`cam-prompt ${faceOk ? 'is-ok' : 'is-hint'}`} role="status">
+              {face?.text || (manual ? 'Face in the circle, then tap the button' : 'Bring your face into the circle')}
             </div>
           )}
           {state === 'error' && error && (
@@ -186,13 +262,13 @@ export default function LiveCamera({ facing = 'environment', title, guide = 'rec
 
         <div className="cam-bottom">
           <span className="cam-note">
-            {liveness ? 'Live selfie with a quick face check. Photos cannot be uploaded.' : 'Take the photo now. Photos cannot be uploaded from the gallery.'}
+            {liveness ? (manual ? 'Photo not taken by itself? Tap the button.' : 'The photo is taken by itself when the circle turns green.') : 'Take the photo now. Photos cannot be uploaded from the gallery.'}
           </span>
           <button
             type="button"
             className="cam-shutter"
-            onClick={capture}
-            disabled={state !== 'ready'}
+            onClick={() => capture(faceOk)}
+            disabled={state !== 'ready' || (liveness && !manual && !faceOk)}
             aria-label="Take photo"
           >
             <Camera size={26} />

@@ -77,6 +77,20 @@
   border-radius: 50%;
 }
 
+/* Selfie: orange = face seen but not right yet, green = right, the photo is being taken */
+.cam-guide--circle {
+  transition: border-color 0.15s;
+}
+
+.cam-guide--circle.is-wrong {
+  border-color: #ffb020;
+}
+
+.cam-guide--circle.is-ok {
+  border-color: #2ecc71;
+  border-width: 6px;
+}
+
 .cam-guide--rect {
   width: 86%;
   aspect-ratio: 4 / 3;
@@ -106,6 +120,14 @@
 .cam-prompt {
   bottom: 18px;
   background: var(--color-primary, #d7261e);
+}
+
+.cam-prompt.is-hint {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.cam-prompt.is-ok {
+  background: #1e8e5a;
 }
 
 .cam-error {

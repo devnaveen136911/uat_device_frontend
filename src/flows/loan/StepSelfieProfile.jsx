@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Camera, CheckCircle2, User } from 'lucide-react';
 import AppBar from '../../components/AppBar.jsx';
@@ -10,6 +10,7 @@ import StepRing from './StepRing.jsx';
 import { useLoan } from './LoanContext.jsx';
 import * as loanService from '../../services/loan.js';
 import { resolveApiUrl } from '../../adapters/http/client.js';
+import { loadFaceFinder } from '../../utils/faceCheck.js';
 import { onlyDigits } from '../../utils/validators.js';
 
 const INCOME_BANDS = ['Below 15k', '15k-25k', '25k-40k', 'Above 40k'];
@@ -27,6 +28,11 @@ export default function StepSelfieProfile() {
   const [employment, setEmployment] = useState(file.employment || 'Salaried');
   const [residence, setResidence] = useState(file.residence || 'Owned');
   const [error, setError] = useState('');
+
+  // Load the face finder early, so the selfie camera is ready at once
+  useEffect(() => {
+    loadFaceFinder().catch(() => {});
+  }, []);
 
   const handleCapture = async (photo) => {
     setCameraOpen(false);

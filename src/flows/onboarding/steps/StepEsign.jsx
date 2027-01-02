@@ -62,7 +62,7 @@ export default function StepEsign() {
     const waiting = !res.ok || (finished && res.data?.status === 'PENDING');
     setOpenId(waiting ? id : null);
     if (!res.ok) setError(res.message);
-    else setError(waiting ? 'The signature has not arrived yet. Wait a minute and tap Check again.' : NOT_FINISHED);
+    else setError(waiting ? 'The signature has not arrived yet. Wait a minute and tap Check again.' : res.data?.message || NOT_FINISHED);
   };
 
   useEffect(() => {
